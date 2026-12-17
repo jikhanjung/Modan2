@@ -50,7 +50,6 @@ import copy
 import math
 import random
 import struct
-from pathlib import Path
 
 import numpy as np
 from PyQt5.QtOpenGL import QGLFormat, QGLWidget
@@ -606,6 +605,9 @@ class ObjectViewer3D(QGLWidget):
         self.rotate_x = self.rotate_y = 0
         self.edge_list = self.dataset.unpack_wireframe()
         self.polygon_list = self.dataset.unpack_polygons()
+        # ObjectDialog saves the file at fullpath: left behind, it would be
+        # attached to this object if it has no model of its own.
+        self.fullpath = None
         if obj.threed_model.count() > 0:
             filepath = obj.threed_model[0].get_file_path()
             self.set_threed_model(filepath)
@@ -675,10 +677,7 @@ class ObjectViewer3D(QGLWidget):
         file_path = mu.process_3d_file(file_path)
 
         self.set_threed_model(file_path)
-        self.calculate_resize()
-        if self.object_dialog is not None:
-            self.object_dialog.set_object_name(Path(file_path).stem)
-            self.object_dialog.enable_landmark_edit()
+        self.object_dialog.on_media_loaded(file_path)
 
     def set_threed_model(self, file_path):
         ext = file_path.split(".")[-1].lower()

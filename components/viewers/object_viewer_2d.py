@@ -54,7 +54,6 @@ if GLUT_AVAILABLE and glut:
         GLUT_INITIALIZED = False
 import math
 import os
-from pathlib import Path
 
 import numpy as np
 
@@ -1227,13 +1226,7 @@ class ObjectViewer2D(QLabel):
         file_path = mu.process_dropped_file_name(file_path)
 
         self.set_image(file_path)
-
-        self.calculate_resize()
-        if self.object_dialog is not None:
-            self.object_dialog.set_object_name(Path(file_path).stem)
-            self.object_dialog.btnLandmark_clicked()
-            self.object_dialog.btnLandmark.setDown(True)
-            self.object_dialog.btnLandmark.setEnabled(True)
+        self.object_dialog.on_media_loaded(file_path)
 
     def draw_dataset(self, painter):
         ds_ops = self.ds_ops
@@ -1820,6 +1813,10 @@ class ObjectViewer2D(QLabel):
 
     def clear_object(self):
         # print("object view clear object")
+        # ObjectDialog saves the file at fullpath: left behind, it would be
+        # attached to the next object shown, if that one has no image.
+        self.fullpath = None
+        self.image_changed = False
         self.landmark_list = []
         self.edge_list = []
         self.orig_pixmap = None

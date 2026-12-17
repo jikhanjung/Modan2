@@ -543,9 +543,7 @@ class ObjectDialog(QDialog):
             if file_path == "":
                 return
             self.object_view.set_image(file_path)
-            self.object_view.calculate_resize()
-            self.set_object_name(Path(file_path).stem)
-            self.enable_landmark_edit()
+            self.on_media_loaded(file_path)
 
         else:
             file_path, _ = QFileDialog.getOpenFileName(
@@ -558,9 +556,38 @@ class ObjectDialog(QDialog):
             # print("file_path 2:", file_path)
 
             self.object_view.set_threed_model(file_path)
-            self.object_view.calculate_resize()
-            self.set_object_name(Path(file_path).stem)
+            self.on_media_loaded(file_path)
+
+    def on_media_loaded(self, file_path):
+        """Bring the dialog up to date with a file just loaded into the viewer.
+
+        Every path that loads a file into an open dialog ends here: the Load
+        button above and the viewers' ``dropEvent``. ``set_object`` cannot do it,
+        because it reads what the object has in the database and nothing is
+        saved yet.
+        """
+        self.object_view.calculate_resize()
+        self.set_object_name(Path(file_path).stem)
+        self._set_media_available(True)
+        if self.object_view is self.object_view_2d:
+            # set_image only flags a change when it replaces an image on screen,
+            # which misses an object whose stored file is gone.
+            self.object_view_2d.image_changed = True
+            # The archived original belongs to the image this one replaces.
+            self.cbxUseOriginal.setChecked(False)
+            self.cbxUseOriginal.hide()
+
+    def _set_media_available(self, available):
+        """Enable the tools that need an image / 3D model to work on."""
+        is_3d = self.object_view is self.object_view_3d
+        self.btnCalibration.setEnabled(available and not is_3d)
+        self.cbxShowModel.setEnabled(available and is_3d)
+        if available:
+            if is_3d:
+                self.cbxShowModel.setChecked(True)
             self.enable_landmark_edit()
+        else:
+            self.disable_landmark_edit()
 
     def set_object_calibration(self, pixels, calibration_length, calibration_unit):
         self.object.pixels_per_mm = pixels * 1.0 / calibration_length
@@ -660,11 +687,20 @@ class ObjectDialog(QDialog):
         """Toggle display of estimated missing landmarks"""
         self.show_estimated = state == Qt.Checked
 
-        # Re-process the current object to update estimation
+        # Only the estimate is recomputed. Going through set_object would reload
+        # the object from the database and drop every unsaved edit.
         if self.object is not None:
-            self.set_object(self.object)
+            self._update_estimated_landmarks()
             self.show_landmarks()
             self.object_view.update()
+
+    def _update_estimated_landmarks(self):
+        """Estimate the gaps in the working landmark list (None when off or complete)."""
+        has_missing = any(lm[0] is None or lm[1] is None for lm in self.landmark_list)
+        if has_missing and self.show_estimated:
+            self.estimated_landmark_list = self.estimate_missing_for_object(self.object, self.landmark_list)
+        else:
+            self.estimated_landmark_list = None
 
     def show_name_state_changed(self, checked):
         """Label mode radio: draw the landmark name (checked) or the index."""
@@ -884,7 +920,7 @@ class ObjectDialog(QDialog):
         self._aligned_mean_cache = temp_ds_ops.get_average_shape()
         return self._aligned_mean_cache
 
-    def estimate_missing_for_object(self, obj):
+    def estimate_missing_for_object(self, obj, landmark_list=None):
         """Estimate missing landmarks for given object using aligned mean shape.
 
         The mean shape is computed from Procrustes-aligned complete specimens,
@@ -892,6 +928,8 @@ class ObjectDialog(QDialog):
 
         Args:
             obj: MdObject with potential missing landmarks
+            landmark_list: The landmarks to fill in, when they differ from the
+                object's stored ones (unsaved edits)
 
         Returns:
             List of landmarks with missing values estimated, or original if estimation fails
@@ -903,20 +941,22 @@ class ObjectDialog(QDialog):
         if obj is None:
             return []
 
-        obj.unpack_landmark()
+        if landmark_list is None:
+            obj.unpack_landmark()
+            landmark_list = obj.landmark_list
 
         # Check if there are missing landmarks
-        has_missing = any(lm[0] is None or lm[1] is None for lm in obj.landmark_list)
+        has_missing = any(lm[0] is None or lm[1] is None for lm in landmark_list)
 
         if not has_missing:
-            return obj.landmark_list
+            return landmark_list
 
         # Get aligned mean shape (Procrustes-normalized, unit size)
         mean_shape = self.compute_aligned_mean()
         if mean_shape is None:
             # Cannot estimate, return original
             logger.warning("Cannot compute aligned mean - insufficient complete specimens")
-            return obj.landmark_list
+            return landmark_list
 
         # One shared implementation with Procrustes imputation: fit the mean
         # onto the observed landmarks (rotation + scale + translation) and take
@@ -924,7 +964,7 @@ class ObjectDialog(QDialog):
         # photographed at an angle got its estimates rotated away from the
         # right spot.
         # The mean shape carries its own dimensionality, so no dataset lookup.
-        return impute_missing_landmarks(obj.landmark_list, mean_shape.landmark_list)
+        return impute_missing_landmarks(landmark_list, mean_shape.landmark_list)
 
     def _expected_reference(self):
         """Mean shape of the dataset's longest complete specimens (other than the
@@ -1030,18 +1070,10 @@ class ObjectDialog(QDialog):
             # Store original landmark list
             self.original_landmark_list = copy.deepcopy(obj.landmark_list)
 
-            # Check if obj has missing landmarks
-            has_missing = any(lm[0] is None or lm[1] is None for lm in obj.landmark_list)
-
-            # Estimate missing landmarks if needed and enabled
-            if has_missing and self.show_estimated:
-                self.estimated_landmark_list = self.estimate_missing_for_object(obj)
-            else:
-                self.estimated_landmark_list = None
-
             # Always use original for table display (keep "MISSING" text)
             # Estimated values are only used for visualization in viewer
             self.landmark_list = self.original_landmark_list
+            self._update_estimated_landmarks()
             # Load the curve scheme (dataset) and this obj's raw traces into the
             # dialog's working copies; snapshot them to detect unsaved edits.
             self.curve_config = self.dataset.get_curve_config() if self.dataset is not None else []
@@ -1092,14 +1124,7 @@ class ObjectDialog(QDialog):
                 self.object_view.landmark_list = self.landmark_list
                 self.object_view.update_landmark_list()
                 self.object_view.calculate_resize()
-                if obj.threed_model is not None and len(obj.threed_model) > 0:
-                    self.enable_landmark_edit()
-                    # self.cbxShowModel.show()
-                    self.cbxShowModel.setEnabled(True)
-                    self.cbxShowModel.setChecked(True)
-                else:
-                    self.disable_landmark_edit()
-                    self.cbxShowModel.setEnabled(False)
+                self._set_media_available(obj.threed_model is not None and len(obj.threed_model) > 0)
                 # self.object_view.landmark_list = self.landmark_list
         else:
             # print("set_object 2d")
@@ -1111,24 +1136,14 @@ class ObjectDialog(QDialog):
             self.btnAddFile.setText(self.tr("Load Image"))
 
             if obj is not None:
-                if obj.image is not None and len(obj.image) > 0:
-                    # img = obj.image[0]
-                    # image_path = img.get_file_path(self.m_app.storage_directory)
-                    ##check if image_path exists
-                    # if os.path.exists(image_path):
-                    #    self.object_view.set_image(image_path)
-                    self.btnCalibration.setEnabled(True)
-                    self.enable_landmark_edit()
-                    if obj.pixels_per_mm is None:
-                        self.btnCalibration_clicked()
-                        # self.btnCalibration.setDisabled(False)
-                else:
-                    self.btnCalibration.setDisabled(True)
-                    self.disable_landmark_edit()
+                has_image = obj.image is not None and len(obj.image) > 0
+                self._set_media_available(has_image)
+                if has_image and obj.pixels_per_mm is None:
+                    self.btnCalibration_clicked()
                 # Offer "Show Original" only when this image has an archived
                 # pristine original. Reset to the working copy on every obj
                 # switch (set_image drops the full-res source anyway).
-                has_original = obj.image is not None and len(obj.image) > 0 and obj.image[0].has_archived_original()
+                has_original = has_image and obj.image[0].has_archived_original()
                 self.cbxUseOriginal.setChecked(False)
                 self.cbxUseOriginal.setVisible(has_original)
                 # elif len(self.landmark_list) > 0:
@@ -1158,8 +1173,8 @@ class ObjectDialog(QDialog):
 
     def enable_landmark_edit(self):
         self.btnLandmark.setEnabled(True)
-        self.btnLandmark.setDown(True)
-        self.object_view.set_mode(MODE["EDIT_LANDMARK"])
+        # Not just set_mode: whichever tool was selected has to be released too.
+        self.btnLandmark_clicked()
 
     def disable_landmark_edit(self):
         self.btnLandmark.setDisabled(True)

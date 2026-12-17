@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 
+## [Unreleased]
+
+### Fixed
+- **An object without an image could be saved with the previous object's.** In
+  the object dialog, moving with Previous/Next from an object that has an image
+  (or 3D model) to one that has none, then saving, attached the first object's
+  file to the second.
+- The Calibration button stayed disabled after loading an image into a new
+  object, by button or by drag and drop, until the object was saved and
+  reopened. The *3D Model* checkbox had the same problem in 3D datasets.
+- Toggling *Show Estimated* no longer discards unsaved landmarks, text and a
+  newly loaded image.
+- A replacement image for an object whose image file is missing is now saved.
+- The selected tool button always matches what a click in the viewer does after
+  loading an image or moving to another object, and *Show Original* no longer
+  offers the original of an image that has just been replaced.
+
+
 ## [0.2.0] - 2026-10-08
 
 The first stable release of the 0.2 series, after seven pre-releases. Over

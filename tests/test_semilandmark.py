@@ -471,6 +471,8 @@ class _FakeView:
         self.landmark_list = None
         self.selected_curve_id = None
         self.edit_mode = None
+        self.image_changed = False
+        self.model_changed = False
 
     def set_mode(self, mode):
         self.edit_mode = mode

@@ -167,6 +167,8 @@ class ObjectViewer3D(QGLWidget):
         self.rotation_matrix = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
         self.initialized = False
         self.fullpath = None
+        # Set by ObjectDialog when the user loads a file into the open object.
+        self.model_changed = False
         self.edge_list = []
         self.landmark_list = []
 
@@ -608,6 +610,7 @@ class ObjectViewer3D(QGLWidget):
         # ObjectDialog saves the file at fullpath: left behind, it would be
         # attached to this object if it has no model of its own.
         self.fullpath = None
+        self.model_changed = False
         if obj.threed_model.count() > 0:
             filepath = obj.threed_model[0].get_file_path()
             self.set_threed_model(filepath)

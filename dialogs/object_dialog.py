@@ -65,6 +65,12 @@ MISSING_TEXT = "MISSING"
 
 class ObjectDialog(QDialog):
     # NewDatasetDialog shows new dataset dialog.
+
+    # The full savable state (see _snapshot_state), taken once an object is loaded
+    # and after each save, so Cancel can detect any unsaved edit. A class default
+    # because closeEvent reads it, whatever state the dialog is closed in.
+    _saved_snapshot = None
+
     def __init__(self, parent):
         super().__init__()
         self.setWindowTitle(self.tr("Modan2 - Object Information"))
@@ -104,10 +110,6 @@ class ObjectDialog(QDialog):
         self._orig_curve_config = []
         self._orig_curve_raw = {}
         self._orig_curve_anchor = {}
-        # Snapshot of the full savable state (name/sequence/desc/landmarks/
-        # variables/curves) taken once the object is loaded, so Cancel can detect
-        # any unsaved edit, not just curve edits.
-        self._saved_snapshot = None
         # Set while show_landmarks() repopulates the table, so the cell validator
         # ignores the itemChanged storm that causes.
         self._populating_landmark_table = False
@@ -524,6 +526,7 @@ class ObjectDialog(QDialog):
             self.m_app.settings.setValue("WindowGeometry/ObjectDialog", self.geometry())
 
     def closeEvent(self, event):
+        self._discard_calibration()
         self.write_settings()
         event.accept()
 
@@ -566,6 +569,8 @@ class ObjectDialog(QDialog):
         because it reads what the object has in the database and nothing is
         saved yet.
         """
+        if self.object_view is self.object_view_2d:
+            self.object_view_2d.shrink_to_working_copy()
         self.object_view.calculate_resize()
         self.set_object_name(Path(file_path).stem)
         self._set_media_available(True)
@@ -576,6 +581,8 @@ class ObjectDialog(QDialog):
             # The archived original belongs to the image this one replaces.
             self.cbxUseOriginal.setChecked(False)
             self.cbxUseOriginal.hide()
+        else:
+            self.object_view_3d.model_changed = True
 
     def _set_media_available(self, available):
         """Enable the tools that need an image / 3D model to work on."""
@@ -1725,7 +1732,10 @@ class ObjectDialog(QDialog):
             image_path=self.object_view_2d.fullpath,
             image_changed=self.object_view_2d.image_changed,
             model_path=self.object_view_3d.fullpath,
+            model_changed=self.object_view_3d.model_changed,
         )
+        self.object_view_2d.image_changed = False
+        self.object_view_3d.model_changed = False
         # Persist the semi-landmark curves, held in memory until now: the scheme
         # goes on the dataset (dataset-wide) and the raw traces on the object.
         if self.dataset is not None:
@@ -1898,7 +1908,8 @@ class ObjectDialog(QDialog):
 
     def _snapshot_state(self):
         # Everything save_object() would persist, so Cancel can tell whether any
-        # real data (name/sequence/description/landmarks/variables/curves) changed.
+        # real data (name/sequence/description/landmarks/variables/curves/
+        # calibration/image or 3D model) changed.
         return {
             "name": self.edtObjectName.text(),
             "sequence": self.edtSequence.text(),
@@ -1908,12 +1919,28 @@ class ObjectDialog(QDialog):
             "curve_config": copy.deepcopy(self.curve_config),
             "curve_raw": copy.deepcopy(self.curve_raw_map),
             "curve_anchor": copy.deepcopy(self.curve_anchor_map),
+            "pixels_per_mm": self.object.pixels_per_mm if self.object is not None else None,
+            "media_changed": self.object_view_2d.image_changed or self.object_view_3d.model_changed,
         }
 
     def _has_unsaved_changes(self):
         if self._saved_snapshot is None:
             return self._has_unsaved_curve_changes()
         return self._snapshot_state() != self._saved_snapshot
+
+    def _discard_calibration(self):
+        """Undo a calibration that was not saved.
+
+        Unlike the other edits it is written straight to the object, which
+        belongs to the main window: left there, it would be shown as if it were
+        saved, and stored by the next save of that object.
+        """
+        if self._saved_snapshot is not None and self.object is not None:
+            self.object.pixels_per_mm = self._saved_snapshot["pixels_per_mm"]
+
+    def reject(self):
+        self._discard_calibration()
+        super().reject()
 
     def Cancel(self):
         if self._has_unsaved_changes():

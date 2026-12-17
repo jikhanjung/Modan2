@@ -253,6 +253,14 @@ def set_database_path(path):
     return path
 
 
+def _is_same_file(path, other):
+    """Whether both paths name one existing file."""
+    try:
+        return os.path.samefile(path, other)
+    except OSError:
+        return False
+
+
 def _storage_base(base_path):
     """Resolve an optional explicit storage root to a concrete one.
 
@@ -659,6 +667,9 @@ class MdObject(Model):
         if img is None:
             img = MdImage()
             # img.object = self
+        elif any(_is_same_file(file_name, path) for path in (img.get_file_path(), img.get_original_file_path())):
+            # One of its own stored files: removing them below would destroy it.
+            return img
         else:
             # Files live at <storage>/<ds.id>/<obj.id>.<ext>: a replacement
             # with a different extension would not overwrite them, leaving the
@@ -681,6 +692,24 @@ class MdObject(Model):
         model.object = self
         model.add_file(file_name)
         return model
+
+    def update_threed_model(self, file_name):
+        """Replace the 3D model. The old one goes only once the new one is stored."""
+        old_model = self.get_threed_model()
+        old_path = old_model.get_file_path()
+        if _is_same_file(file_name, old_path):
+            return old_model
+        new_model = self.add_threed_model(file_name)
+        # The stored name keeps the source's extension, so a different one (.OBJ
+        # for .obj) is not overwritten by the new file and would be orphaned.
+        if not _is_same_file(new_model.get_file_path(), old_path):
+            try:
+                if os.path.exists(old_path):
+                    os.remove(old_path)
+            except OSError as e:
+                logger.warning(f"Could not remove replaced 3D model file {old_path}: {e}")
+        old_model.delete_instance()
+        return new_model
 
     def has_image(self):
         return self.image.count() > 0
@@ -960,6 +989,15 @@ class MdObject(Model):
 # cost and memory roughly 5x.
 IMAGE_MAX_DIM = 2560
 IMAGE_JPEG_QUALITY = 90
+
+
+def working_copy_size(width, height):
+    """The (width, height) an attached image of this size is stored at."""
+    longest = max(width, height)
+    if longest <= IMAGE_MAX_DIM:
+        return width, height
+    scale = IMAGE_MAX_DIM / longest
+    return max(1, round(width * scale)), max(1, round(height * scale))
 
 
 class MdImage(Model):

@@ -20,6 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reopened. The *3D Model* checkbox had the same problem in 3D datasets.
 - Toggling *Show Estimated* no longer discards unsaved landmarks, text and a
   newly loaded image.
+- **Landmarks placed on a large image before its first save ended up in the
+  wrong place.** Images over 2560 pixels on the longer side are stored as a
+  smaller working copy, but the object dialog showed the full-size image until
+  the object was saved and reopened. It now shows the working-copy size from the
+  start, so landmarks, curves and calibration fit the stored image.
+- Loading a different 3D model into an object that already has one now replaces
+  it. It was shown, but not saved.
+- Cancel now asks before discarding a calibration or a replaced image or 3D
+  model, and a discarded calibration no longer stays on the object in the main
+  window.
+- Replacing an object's image with its own stored file no longer deletes it.
 - A replacement image for an object whose image file is missing is now saved.
 - The selected tool button always matches what a click in the viewer does after
   loading an image or moving to another object, and *Show Original* no longer

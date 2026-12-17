@@ -575,6 +575,7 @@ class ModanController(QObject):
         image_path=None,
         image_changed=False,
         model_path=None,
+        model_changed=False,
     ):
         """Persist an object and its optional image / 3D model to the database.
 
@@ -583,7 +584,7 @@ class ModanController(QObject):
         (matches the dialog only setting it when the dataset defines variables).
         An ``image_path`` is added (or updated when ``image_changed``) only if the
         object has no image; otherwise a ``model_path`` is added when the object has
-        no 3D model — mirroring the original precedence.
+        no 3D model (or replaces it when ``model_changed``).
 
         Returns the saved object.
         """
@@ -609,8 +610,11 @@ class ModanController(QObject):
                     obj.add_image(image_path).save()
                 elif image_changed:
                     obj.update_image(image_path).save()
-            elif model_path is not None and not obj.has_threed_model():
-                obj.add_threed_model(model_path).save()
+            elif model_path is not None:
+                if not obj.has_threed_model():
+                    obj.add_threed_model(model_path).save()
+                elif model_changed:
+                    obj.update_threed_model(model_path).save()
 
         return obj
 

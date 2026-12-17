@@ -27,7 +27,7 @@ from PyQt5.QtWidgets import (
 )
 from scipy.spatial.distance import cdist
 
-from MdModel import MdDataset, MdDatasetOps, MdObject, MdObjectOps
+from MdModel import MdDataset, MdDatasetOps, MdObject, MdObjectOps, working_copy_size
 
 # GLUT import conditional - causes crashes on Windows builds
 GLUT_AVAILABLE = False
@@ -1784,6 +1784,24 @@ class ObjectViewer2D(QLabel):
             # QPixmap fails silently on a missing/corrupt/unsupported image,
             # leaving the viewer blank with no hint why. Log it at least.
             logger.warning(f"set_image: could not load image (blank pixmap): {file_path}")
+        self.setPixmap(self.curr_pixmap)
+
+    def shrink_to_working_copy(self):
+        """Show a just-loaded, not yet attached image at the size it will be stored at.
+
+        Attaching an oversized image stores a downscaled working copy, and that
+        is what landmark coordinates and the calibration refer to from then on.
+        Not for images that are already attached: those define their own size.
+        """
+        if self.orig_pixmap is None or self.orig_pixmap.isNull():
+            return
+        width, height = self.orig_pixmap.width(), self.orig_pixmap.height()
+        working_size = working_copy_size(width, height)
+        if working_size == (width, height):
+            return
+        self.curr_pixmap = self.orig_pixmap = self.orig_pixmap.scaled(
+            *working_size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
+        )
         self.setPixmap(self.curr_pixmap)
 
     def set_fullres_source(self, file_path):

@@ -27,7 +27,7 @@ from PyQt5.QtWidgets import (
 )
 from scipy.spatial.distance import cdist
 
-from MdModel import MdDataset, MdDatasetOps, MdObject, MdObjectOps
+from MdModel import MdDataset, MdDatasetOps, MdObject, MdObjectOps, working_copy_size
 
 # GLUT import conditional - causes crashes on Windows builds
 GLUT_AVAILABLE = False
@@ -54,7 +54,6 @@ if GLUT_AVAILABLE and glut:
         GLUT_INITIALIZED = False
 import math
 import os
-from pathlib import Path
 
 import numpy as np
 
@@ -1227,13 +1226,7 @@ class ObjectViewer2D(QLabel):
         file_path = mu.process_dropped_file_name(file_path)
 
         self.set_image(file_path)
-
-        self.calculate_resize()
-        if self.object_dialog is not None:
-            self.object_dialog.set_object_name(Path(file_path).stem)
-            self.object_dialog.btnLandmark_clicked()
-            self.object_dialog.btnLandmark.setDown(True)
-            self.object_dialog.btnLandmark.setEnabled(True)
+        self.object_dialog.on_media_loaded(file_path)
 
     def draw_dataset(self, painter):
         ds_ops = self.ds_ops
@@ -1793,6 +1786,24 @@ class ObjectViewer2D(QLabel):
             logger.warning(f"set_image: could not load image (blank pixmap): {file_path}")
         self.setPixmap(self.curr_pixmap)
 
+    def shrink_to_working_copy(self):
+        """Show a just-loaded, not yet attached image at the size it will be stored at.
+
+        Attaching an oversized image stores a downscaled working copy, and that
+        is what landmark coordinates and the calibration refer to from then on.
+        Not for images that are already attached: those define their own size.
+        """
+        if self.orig_pixmap is None or self.orig_pixmap.isNull():
+            return
+        width, height = self.orig_pixmap.width(), self.orig_pixmap.height()
+        working_size = working_copy_size(width, height)
+        if working_size == (width, height):
+            return
+        self.curr_pixmap = self.orig_pixmap = self.orig_pixmap.scaled(
+            *working_size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
+        )
+        self.setPixmap(self.curr_pixmap)
+
     def set_fullres_source(self, file_path):
         """Render from a full-resolution image without changing coordinates.
 
@@ -1820,6 +1831,10 @@ class ObjectViewer2D(QLabel):
 
     def clear_object(self):
         # print("object view clear object")
+        # ObjectDialog saves the file at fullpath: left behind, it would be
+        # attached to the next object shown, if that one has no image.
+        self.fullpath = None
+        self.image_changed = False
         self.landmark_list = []
         self.edge_list = []
         self.orig_pixmap = None

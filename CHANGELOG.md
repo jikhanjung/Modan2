@@ -35,6 +35,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The selected tool button always matches what a click in the viewer does after
   loading an image or moving to another object, and *Show Original* no longer
   offers the original of an image that has just been replaced.
+- **After adding an object, double-clicking an object in the list failed** with
+  "'NoneType' object has no attribute 'variablename_list'", and the new object
+  was missing from the list, until another dataset was selected and back. The
+  same happened after an analysis finished, an import, restoring a backup, or
+  *Reload* in the dataset tree. The dataset now stays selected and its list is
+  reloaded.
+- Cancelling the dialog of a new object no longer leaves an empty object in the
+  dataset.
+- **The object dialog now asks about unsaved changes when closed with Esc, the
+  window's close button or Ctrl+W**, as Cancel does. Answering No to Delete no
+  longer closes it either.
+- A changed sequence, name or variable shows in the object list as soon as the
+  object is saved.
+- Deleting an analysis shows its dataset, rather than leaving the deleted
+  analysis on screen.
+- Previous and Next are disabled in the dialog of a new object, where they
+  could only fail.
 
 
 ## [0.2.0] - 2026-10-08

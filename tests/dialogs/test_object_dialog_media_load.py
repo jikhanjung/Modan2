@@ -10,7 +10,7 @@ import os
 from unittest.mock import patch
 
 import pytest
-from PyQt5.QtCore import QMimeData, QUrl
+from PyQt5.QtCore import QMimeData, Qt, QUrl
 from PyQt5.QtGui import QColor, QImage
 from PyQt5.QtWidgets import QMessageBox
 
@@ -344,7 +344,7 @@ def test_cancel_does_not_ask_when_nothing_changed(qtbot, tmp_path):
     assert not _cancel(dialog, QMessageBox.Cancel).called
 
 
-@pytest.mark.parametrize("leave", ["discard", "escape", "close"])
+@pytest.mark.parametrize("leave", ["cancel", "escape", "close"])
 def test_discarded_calibration_does_not_stay_on_the_object(qtbot, tmp_path, leave):
     """The main window goes on using the object the dialog was given."""
     dataset = _dataset(2)
@@ -353,13 +353,15 @@ def test_discarded_calibration_does_not_stay_on_the_object(qtbot, tmp_path, leav
     dialog.show()
     _calibrate(dialog)
 
-    if leave == "discard":
-        _cancel(dialog, QMessageBox.Discard)
-    elif leave == "escape":
-        dialog.reject()
-    else:
-        dialog.close()
+    with patch("dialogs.object_dialog.QMessageBox.question", return_value=QMessageBox.Discard):
+        if leave == "cancel":
+            dialog.Cancel()
+        elif leave == "escape":
+            qtbot.keyClick(dialog, Qt.Key_Escape)
+        else:
+            dialog.close()
 
+    assert not dialog.isVisible()
     assert obj.pixels_per_mm == 3.0
 
 

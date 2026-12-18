@@ -490,6 +490,10 @@ class ObjectDialog(QDialog):
         self.btnNext = QPushButton()
         self.btnNext.setText(self.tr("Next"))
         self.btnNext.clicked.connect(self.Next)
+        # They step through the main window's list, so they work only once
+        # set_tableview has handed it over; a newly added object has none.
+        self.btnPrevious.setEnabled(False)
+        self.btnNext.setEnabled(False)
 
         self.btnOkay = QPushButton()
         self.btnOkay.setText(self.tr("Save"))
@@ -526,9 +530,12 @@ class ObjectDialog(QDialog):
             self.m_app.settings.setValue("WindowGeometry/ObjectDialog", self.geometry())
 
     def closeEvent(self, event):
-        self._discard_calibration()
+        # The window's X button and Ctrl+W. QDialog's own handler sends them
+        # through reject(), like Esc and Cancel, and keeps the dialog open when
+        # reject() does (the user chose to stay). Overriding it without that
+        # closed the dialog with no question about unsaved changes.
         self.write_settings()
-        event.accept()
+        super().closeEvent(event)
 
     @guard_slot("Failed to load file")
     def btnAddFile_clicked(self):
@@ -1778,15 +1785,17 @@ class ObjectDialog(QDialog):
 
     def set_tableview(self, tableview):
         self.tableView = tableview
+        self.btnPrevious.setEnabled(True)
+        self.btnNext.setEnabled(True)
 
     @guard_slot("Failed to delete object")
     def Delete(self):
         ret = QMessageBox.question(
             self, "", self.tr("Are you sure to delete this object?"), QMessageBox.Yes | QMessageBox.No, QMessageBox.No
         )
-        if ret == QMessageBox.Yes:
-            self.controller.delete_object_with_files(self.object, self.m_app.storage_directory)
-        # self.delete_dataset()
+        if ret != QMessageBox.Yes:
+            return  # not deleted: stay in the dialog, which used to close anyway
+        self.controller.delete_object_with_files(self.object, self.m_app.storage_directory)
         self.object_deleted = True
         self.accept()
 
@@ -1939,10 +1948,11 @@ class ObjectDialog(QDialog):
             self.object.pixels_per_mm = self._saved_snapshot["pixels_per_mm"]
 
     def reject(self):
-        self._discard_calibration()
-        super().reject()
+        """Close without saving: Cancel, Esc, the X button and Ctrl+W all come here.
 
-    def Cancel(self):
+        Unsaved changes are asked about first, so none of those ways out loses
+        them silently.
+        """
         if self._has_unsaved_changes():
             answer = QMessageBox.question(
                 self,
@@ -1951,12 +1961,15 @@ class ObjectDialog(QDialog):
                 QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel,
                 QMessageBox.Save,
             )
-            if answer == QMessageBox.Cancel:
-                return  # stay in the dialog
             if answer == QMessageBox.Save:
-                self.Okay()
+                self.Okay()  # closes once saved; stays open if saving failed
                 return
-            # Discard: fall through and close without saving.
+            if answer != QMessageBox.Discard:
+                return  # Cancel, or the question was closed: stay in the dialog
+        self._discard_calibration()
+        super().reject()
+
+    def Cancel(self):
         self.reject()
 
     def resizeEvent(self, event):

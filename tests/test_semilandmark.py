@@ -462,6 +462,9 @@ class _FakeDataset:
     def set_curve_config(self, cfg):
         self._config = cfg
 
+    def get_landmark_names(self):
+        return []
+
     def save(self):
         self.saved += 1
 

@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The object dialog's landmark table shows landmark names. A drop-down under
+  **Landmarks** labels its rows by index or by name, and hovering over a row
+  shows that landmark's name and description. The **(i)** button beside
+  **Landmarks** opens the landmark name editor, replacing the *Landmark Names*
+  button among the view options.
+
 ### Fixed
 - **An object without an image could be saved with the previous object's.** In
   the object dialog, moving with Previous/Next from an object that has an image

@@ -371,14 +371,19 @@ Landmark Names
 You can give each landmark a name/abbreviation and a description at the **dataset**
 level, so they apply to every specimen.
 
-1. In the Object Dialog, click **"Landmark Names"** (or use the **Landmark
-   Names** table on the dataset dialog's **Landmarks** tab)
+1. In the Object Dialog, click the **(i)** button next to **Landmarks** (or use
+   the **Landmark Names** table on the dataset dialog's **Landmarks** tab)
 2. Fill in the **Name** and **Description** columns for each landmark index
 3. Click **Save**
 
 While digitizing, switch the label mode with the **Show** checkbox and the
 **Index** / **Name** radio buttons: **Name** draws the landmark's name instead of
 its number, and the description appears as a tooltip.
+
+In the Object Dialog's landmark table, the drop-down under **Landmarks** chooses
+whether the rows are labelled by **Index** or by **Name** (a landmark without a
+name keeps its index). Hovering over a row shows that landmark's name and
+description.
 
 .. _semi-landmark-curves:
 

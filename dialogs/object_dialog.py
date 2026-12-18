@@ -6,10 +6,11 @@ morphometric objects with their associated landmarks and metadata.
 
 import contextlib
 import copy
+import html
 import logging
 from pathlib import Path
 
-from PyQt5.QtCore import QPoint, QRect, Qt, pyqtSlot
+from PyQt5.QtCore import QPoint, QRect, QSize, Qt, pyqtSlot
 from PyQt5.QtGui import (
     QFont,
     QIntValidator,
@@ -20,6 +21,7 @@ from PyQt5.QtWidgets import (
     QApplication,
     QButtonGroup,
     QCheckBox,
+    QComboBox,
     QDialog,
     QFileDialog,
     QFormLayout,
@@ -37,9 +39,11 @@ from PyQt5.QtWidgets import (
     QSizePolicy,
     QSplitter,
     QStatusBar,
+    QStyle,
     QTableWidget,
     QTableWidgetItem,
     QTextEdit,
+    QToolButton,
     QToolTip,
     QVBoxLayout,
     QWidget,
@@ -70,6 +74,9 @@ class ObjectDialog(QDialog):
     # and after each save, so Cancel can detect any unsaved edit. A class default
     # because closeEvent reads it, whatever state the dialog is closed in.
     _saved_snapshot = None
+    # What the landmark table's row headers show: "index" or "name" (set by
+    # comboLandmarkLabel).
+    landmark_label_mode = "index"
 
     def __init__(self, parent):
         super().__init__()
@@ -192,7 +199,7 @@ class ObjectDialog(QDialog):
         self.form_layout.addRow(self.lblObjectName, self.edtObjectName)
         self.form_layout.addRow(self.lblSequence, self.edtSequence)
         self.form_layout.addRow(self.lblObjectDesc, self.edtObjectDesc)
-        self.form_layout.addRow(self.lblLandmarkStr, self.edtLandmarkStr)
+        self.form_layout.addRow(self._init_landmark_heading(), self.edtLandmarkStr)
         # Landmark coordinate input + Add/Update/Delete sit between the landmark
         # and curve tables.
         self.form_layout.addRow("", self.inputWidget)
@@ -236,7 +243,6 @@ class ObjectDialog(QDialog):
         self.btnAddMissing.setText(self.tr("Add Missing"))
         self.btnAddMissing.clicked.connect(self.btnAddMissing_clicked)
         self.right_middle_layout.addWidget(self.btnAddMissing)
-        self.right_middle_layout.addWidget(self.btnEditLandmarkNames)
         # self.right_middle_layout.addWidget(self.btnFBO)
         self.right_middle_widget.setLayout(self.right_middle_layout)
         self.right_bottom_widget = QWidget()
@@ -282,6 +288,36 @@ class ObjectDialog(QDialog):
         self.object_deleted = False
 
         # self.show_index_state_changed()
+
+    def _init_landmark_heading(self):
+        """The Landmarks label with its (i) button, and the row-label choice below it."""
+        # (i) opens the dataset-wide landmark name/description editor, which a
+        # "Landmark Names" button among the view options used to open.
+        self.btnLandmarkInfo = QToolButton()
+        self.btnLandmarkInfo.setIcon(self.style().standardIcon(QStyle.SP_MessageBoxInformation))
+        self.btnLandmarkInfo.setIconSize(QSize(16, 16))
+        self.btnLandmarkInfo.setAutoRaise(True)
+        self.btnLandmarkInfo.setToolTip(self.tr("Landmark Names"))
+        self.btnLandmarkInfo.clicked.connect(self.btnLandmarkInfo_clicked)
+        # What the table's row headers show: each landmark's index or its name.
+        self.comboLandmarkLabel = QComboBox()
+        self.comboLandmarkLabel.addItem(self.tr("Index"), "index")
+        self.comboLandmarkLabel.addItem(self.tr("Name"), "name")
+        self.comboLandmarkLabel.currentIndexChanged.connect(self._landmark_label_mode_changed)
+
+        title_layout = QHBoxLayout()
+        title_layout.setContentsMargins(0, 0, 0, 0)
+        title_layout.addWidget(self.lblLandmarkStr)
+        title_layout.addWidget(self.btnLandmarkInfo)
+        title_layout.addStretch()
+        layout = QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(title_layout)
+        layout.addWidget(self.comboLandmarkLabel)
+        layout.addStretch()
+        heading = QWidget()
+        heading.setLayout(layout)
+        return heading
 
     def _init_coord_input(self):
         """Build the two-row coordinate-input panel (X/Y/Z + Add/Update/Delete)."""
@@ -413,9 +449,6 @@ class ObjectDialog(QDialog):
         self.labelModeGroup.addButton(self.rbShowIndex)
         self.labelModeGroup.addButton(self.rbShowName)
         self.rbShowName.toggled.connect(self.show_name_state_changed)
-        # Opens the dataset-wide landmark name/description editor.
-        self.btnEditLandmarkNames = QPushButton(self.tr("Landmark Names"))
-        self.btnEditLandmarkNames.clicked.connect(self.btnEditLandmarkNames_clicked)
         self.cbxShowWireframe = QCheckBox()
         self.cbxShowWireframe.setText(self.tr("Wireframe"))
         self.cbxShowWireframe.setChecked(True)
@@ -724,13 +757,57 @@ class ObjectDialog(QDialog):
         if self.object_view is not None:
             self.object_view.update()
 
-    def btnEditLandmarkNames_clicked(self):
+    def btnLandmarkInfo_clicked(self):
         """Open the dataset-wide landmark name/description editor."""
         from dialogs.landmark_name_dialog import LandmarkNameDialog
 
         dialog = LandmarkNameDialog(self, self.dataset, len(self.landmark_list))
-        if dialog.exec_() and self.object_view is not None:
+        if not dialog.exec_():
+            return
+        self._update_landmark_row_labels()
+        if self.object_view is not None:
             self.object_view.update()
+
+    @staticmethod
+    def _landmark_tooltip(entry):
+        """A landmark's name (bold) over its description; empty when it has neither."""
+        lines = []
+        if entry.get("name"):
+            lines.append("<b>{}</b>".format(html.escape(entry["name"])))
+        if entry.get("desc"):
+            lines.append(html.escape(entry["desc"]))
+        return "<br>".join(lines)
+
+    def _landmark_label_mode_changed(self, _index):
+        self.landmark_label_mode = self.comboLandmarkLabel.currentData()
+        self._update_landmark_row_labels()
+
+    def _update_landmark_row_labels(self):
+        """Label each landmark row by index or name (``landmark_label_mode``),
+        and give the whole row the landmark's name and description as its tooltip."""
+        names = self.dataset.get_landmark_names() if self.dataset is not None else []
+        by_name = self.landmark_label_mode == "name"
+        table = self.edtLandmarkStr
+        # A tooltip is item data, so setting one emits itemChanged: keep the
+        # cell validator out of it.
+        self._populating_landmark_table = True
+        try:
+            for row in range(table.rowCount()):
+                entry = names[row] if row < len(names) else {}
+                label = entry.get("name") if by_name and entry.get("name") else str(row + 1)
+                tooltip = self._landmark_tooltip(entry)
+                header = table.verticalHeaderItem(row)
+                if header is None:
+                    header = QTableWidgetItem()
+                    table.setVerticalHeaderItem(row, header)
+                header.setText(label)
+                header.setToolTip(tooltip)
+                for col in range(table.columnCount()):
+                    item = table.item(row, col)
+                    if item is not None:
+                        item.setToolTip(tooltip)
+        finally:
+            self._populating_landmark_table = False
 
     def show_expected_state_changed(self, state):
         """Toggle the expected-landmark digitizing aid (2D)."""
@@ -1632,6 +1709,7 @@ class ObjectDialog(QDialog):
                     self.edtLandmarkStr.setItem(idx, col, self._make_landmark_item(value))
         finally:
             self._populating_landmark_table = False
+        self._update_landmark_row_labels()
 
     def _make_landmark_item(self, value):
         """Build one landmark cell: a number, or a red bold ``MISSING`` marker."""
@@ -1653,6 +1731,7 @@ class ObjectDialog(QDialog):
             self.edtLandmarkStr.setItem(row, col, self._make_landmark_item(value))
         finally:
             self._populating_landmark_table = False
+        self._update_landmark_row_labels()  # the new item has no tooltip yet
 
     @guard_slot("Failed to update landmark")
     def on_landmark_cell_changed(self, item):

@@ -271,6 +271,16 @@ class ModanController(QObject):
 
     # ========== Object Operations ==========
 
+    def new_object(self, dataset: MdModel.MdDataset) -> MdModel.MdObject:
+        """An object for ``dataset`` that is not stored yet.
+
+        For the object dialog, which stores it on Save (``save_object``):
+        cancelling the dialog then leaves nothing behind, where creating the
+        row first left an empty object in the dataset.
+        """
+        count = dataset.object_list.count()
+        return MdModel.MdObject(dataset=dataset, object_name=f"Object_{count + 1}", sequence=count + 1)
+
     def create_object(self, object_name: str | None = None, object_desc: str = "") -> MdModel.MdObject | None:
         """Create a new empty object.
 

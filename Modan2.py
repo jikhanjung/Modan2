@@ -37,7 +37,6 @@ from PyQt5.QtWidgets import (
     QAction,
     QActionGroup,
     QApplication,
-    QDialog,
     QDockWidget,
     QFileDialog,
     QHBoxLayout,
@@ -462,23 +461,23 @@ class ModanMainWindow(QMainWindow):
 
     def on_dataset_created(self, dataset):
         """Handle dataset creation from controller"""
-        self.load_dataset()
+        self.reload_dataset_tree()
 
     def on_dataset_updated(self, dataset):
         """Handle dataset update from controller"""
-        self.load_dataset()
+        self.reload_dataset_tree()
 
     def on_object_added(self, obj):
         """Handle object addition from controller"""
-        self.load_dataset()
+        self.reload_dataset_tree()
 
     def on_object_updated(self, obj):
         """Handle object update from controller"""
-        self.load_dataset()
+        self.reload_dataset_tree()
 
     def on_analysis_completed(self, analysis):
         """Handle analysis completion from controller"""
-        self.load_dataset()
+        self.reload_dataset_tree()
 
     def on_controller_info(self, message):
         """Show a transient info message from the controller in the status bar."""
@@ -957,13 +956,8 @@ class ModanMainWindow(QMainWindow):
             ret = self.analysis_dialog.exec_()
             self.analysis_dialog.deleteLater()
             logger.info("new analysis dialog return value %s", ret)
-
-            # Dialog returns 1 (accept) when analysis completes successfully
-            # The analysis is already complete at this point, so we just need to refresh the UI
-            if ret == QDialog.Accepted:
-                # Refresh the dataset tree to show the new analysis
-                self.load_dataset()
-
+            # No refresh here: on success on_analysis_completed has already
+            # rebuilt the tree, which now shows the new analysis.
         except Exception as e:
             show_error(self, f"Error opening analysis dialog: {str(e)}")
 
@@ -1304,7 +1298,8 @@ class ModanMainWindow(QMainWindow):
             action_delete_analysis = QAction(self.tr("Delete analysis"))
             action_delete_analysis.triggered.connect(self.on_action_delete_analysis_triggered)
             action_refresh_tree = QAction(self.tr("Reload"))
-            action_refresh_tree.triggered.connect(self.load_dataset)
+            # Not connected directly: triggered(bool) would pass its flag as the dataset.
+            action_refresh_tree.triggered.connect(lambda: self.reload_dataset_tree())
 
             # get item
             item = self.dataset_model.itemFromIndex(index)
@@ -1341,8 +1336,12 @@ class ModanMainWindow(QMainWindow):
             return
         item = self.dataset_model.itemFromIndex(selected_indexes[0])
         analysis = item.data()
+        dataset = analysis.dataset
         analysis.delete_instance()
         self.load_dataset()
+        # Show the dataset it belonged to; left as it was, the right panel kept
+        # showing the deleted analysis with nothing selected in the tree.
+        self.select_dataset(dataset)
 
     @guard_slot("Failed to explore data")
     def on_action_explore_data_triggered(self):
@@ -1354,12 +1353,13 @@ class ModanMainWindow(QMainWindow):
     @pyqtSlot()
     def on_action_import_dataset_triggered(self):
         """Handle import dataset action using controller"""
+        dataset = self.selected_dataset
         self.dlg = ImportDatasetDialog(self)
         self.dlg.setModal(True)
         self.dlg.setWindowModality(Qt.ApplicationModal)
         self.dlg.exec_()
         self.dlg.deleteLater()
-        # Controller signals will handle UI updates automatically
+        self.reload_dataset_tree(dataset)
 
     @pyqtSlot()
     def on_action_export_dataset_triggered(self):
@@ -1506,7 +1506,7 @@ class ModanMainWindow(QMainWindow):
         finally:
             progress.close()
 
-        self.load_dataset()
+        self.reload_dataset_tree()
         if result.failed:
             QMessageBox.warning(
                 self,
@@ -1627,21 +1627,23 @@ class ModanMainWindow(QMainWindow):
 
             logger.debug(f"dataset object = {dataset}")
 
-            # Ensure controller knows about selected dataset
-            self.controller.set_current_dataset(dataset)
-            new_object = self.controller.create_object()
-            if new_object is None:
-                return  # Error already handled by controller
+            # Stored only when the dialog saves it, so cancelling leaves nothing
+            # behind (an empty row used to be created before the dialog opened).
+            new_object = self.controller.new_object(dataset)
             logger.debug(f"new_object = {new_object}")
 
             self.dlg = ObjectDialog(self)
             self.dlg.set_dataset(dataset)
             self.dlg.set_object(new_object)
             ret = self.dlg.exec_()
+            saved_object_id = None if self.dlg.object_deleted else getattr(self.dlg.object, "id", None)
             self.dlg.deleteLater()
-            if ret != 0:
-                # Object was saved in dialog, UI will update via signals
-                pass
+            if ret == 0:
+                return
+            # Show the new object in the list (nothing refreshed it before) and
+            # select it.
+            self.reload_dataset_tree()
+            self.select_object_in_table(saved_object_id)
         except Exception as e:
             show_error(self, f"Error creating new object: {str(e)}")
 
@@ -1651,9 +1653,15 @@ class ModanMainWindow(QMainWindow):
         if self.selected_object is None:
             logger.warning("no object selected")
             return
+        # Edit the object against its own dataset: saving writes that dataset's
+        # id into the object, and selected_dataset can be None (or another
+        # dataset) when the list has outlived the tree's selection.
+        dataset = self.selected_dataset
+        if dataset is None or dataset.id != self.selected_object.dataset_id:
+            dataset = self.selected_object.dataset
         self.dlg = ObjectDialog(self)
         self.dlg.setModal(True)
-        self.dlg.set_dataset(self.selected_dataset)
+        self.dlg.set_dataset(dataset)
         self.dlg.set_object(self.selected_object)
         self.dlg.set_tableview(self.tableView)
         ret = self.dlg.exec_()
@@ -1807,13 +1815,14 @@ class ModanMainWindow(QMainWindow):
         elif event.mimeData().hasUrls():
             file_path = event.mimeData().text()
             file_path = mu.process_dropped_file_name(file_path)
+            dataset = self.selected_dataset
             self.import_dialog = ImportDatasetDialog(self)
             self.import_dialog.setModal(True)
             self.import_dialog.setWindowModality(Qt.ApplicationModal)
             self.import_dialog.open_file2(file_path)
             self.import_dialog.exec_()
             self.import_dialog.deleteLater()
-            self.load_dataset()
+            self.reload_dataset_tree(dataset)
 
     def get_selected_object_list(self):
         selected_indexes = self.tableView.selectionModel().selectedIndexes()
@@ -1982,6 +1991,30 @@ class ModanMainWindow(QMainWindow):
     def reset_views(self):
         self.reset_treeView()
         self.reset_tableView()
+
+    def reload_dataset_tree(self, dataset=None):
+        """Rebuild the dataset tree and keep the selected dataset selected.
+
+        ``load_dataset`` clears the tree, which drops its selection without a
+        selection signal: the object list kept showing the old dataset's
+        objects while ``selected_dataset`` was None, and double-clicking one
+        failed in ``ObjectDialog.set_dataset`` ("'NoneType' object has no
+        attribute 'variablename_list'"). Selecting the dataset again reloads
+        its objects; if it is gone, the object list is emptied instead.
+
+        ``dataset`` defaults to the selected one. Pass it when the tree may
+        already have been rebuilt, which leaves nothing selected: the import
+        dialog rebuilds it before returning.
+        """
+        if dataset is None:
+            dataset = self.selected_dataset
+        self.load_dataset()
+        self.select_dataset(dataset)
+        # Not selected again: the dataset is gone, or the list holds unsaved
+        # edits that the user chose to keep when asked (data_changed is still
+        # set then). Only the first empties the list.
+        if self.selected_dataset is None and not self.data_changed:
+            self.load_object()
 
     @guard_slot("Failed to load dataset list")
     def load_dataset(self):
@@ -2169,11 +2202,11 @@ class ModanMainWindow(QMainWindow):
         self.object_model.appendRows(rowdata_list)
 
     def update_object_in_table(self, obj):
-        """Refresh one object's row (landmark count, centroid) in place.
+        """Refresh one object's row in place.
 
-        Called after the object dialog saves (Save/Next/Previous) so a changed
-        landmark count shows in the list immediately, without rebuilding the
-        table or disturbing the current row selection.
+        Called after the object dialog saves (Save/Next/Previous) so what it
+        changed shows in the list immediately, without rebuilding the table or
+        disturbing the current row selection.
         """
         if obj is None or not hasattr(self, "object_model"):
             return
@@ -2187,9 +2220,22 @@ class ModanMainWindow(QMainWindow):
                 continue
             recorded = obj.count_landmarks()
             missing = landmark_position_count(obj) - recorded
-            self.object_model._data[row][3] = {"value": recorded, "missing": max(0, missing), "changed": False}
-            self.object_model._data[row][4] = {"value": len(obj.get_curve_raw()), "changed": False}
-            self.object_model._data[row][5] = {"value": obj.get_centroid_size(), "changed": False}
+            row_data = self.object_model._data[row]
+            row_data[3] = {"value": recorded, "missing": max(0, missing), "changed": False}
+            row_data[4] = {"value": len(obj.get_curve_raw()), "changed": False}
+            row_data[5] = {"value": obj.get_centroid_size(), "changed": False}
+            # Sequence, name and variables are edited in the dialog too. A cell
+            # holding an unsaved edit made in the table itself is left alone.
+            variable_list = obj.unpack_variable()
+            edited = {2: obj.object_name}
+            if obj.sequence is not None:  # load_object numbers a blank one by position
+                edited[1] = obj.sequence
+            for col in range(6, len(row_data)):
+                var_idx = col - 6
+                edited[col] = variable_list[var_idx] if var_idx < len(variable_list) else ""
+            for col, value in edited.items():
+                if col < len(row_data) and not row_data[col].get("changed"):
+                    row_data[col] = {"value": value, "changed": False}
             top_left = self.object_model.index(row, 0)
             bottom_right = self.object_model.index(row, self.object_model.columnCount() - 1)
             self.object_model.dataChanged.emit(top_left, bottom_right)

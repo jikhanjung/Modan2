@@ -10,6 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [0.2.1] - 2026-12-21
+
+A bug-fix release for the object dialog. It fixes problems found in use: the
+Calibration button staying off after loading an image, an object saved with
+another object's image, landmarks misplaced on large images, an error when
+opening an object right after adding one, and unsaved changes lost when the
+dialog was closed with Esc or its close button. The landmark table also shows
+landmark names now.
+
+If you moved to an object without an image using Previous/Next and saved it,
+check that it has the right image: earlier versions could attach the image of
+the object you came from.
+
 ### Changed
 - The object dialog's landmark table shows landmark names. A drop-down under
   **Landmarks** labels its rows by index or by name, and hovering over a row

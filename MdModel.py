@@ -312,8 +312,11 @@ class MdDataset(Model):
         appended to every object's landmark list:
         ``{"id": str, "n": int, "method": "equidistant"|"equal_angle", "start": int}``
         -- the target semi-landmark count, the resampling method, and the 0-based
-        index in ``landmark_list`` where this curve's points begin. Never raises:
-        a corrupt blob must not stop a dataset from opening.
+        index in ``landmark_list`` where this curve's points begin. A curve may
+        also carry ``"fit": {"type": "polynomial", "degree": int}``: its
+        semi-landmarks are then spaced along a polynomial fitted to the trace
+        (``mu.curve_semi_landmarks``). Never raises: a corrupt blob must not
+        stop a dataset from opening.
         """
         if not self.curve_config_json:
             return []
@@ -1897,7 +1900,7 @@ class MdDatasetOps:
                     n = curve.get("n", 0)
                     raw = raw_map.get(curve.get("id"))
                     if raw and len(raw) >= 2:
-                        ops.landmark_list.extend([list(p) for p in mu.resample_polyline(raw, n)])
+                        ops.landmark_list.extend([list(p) for p in mu.curve_semi_landmarks(raw, curve)])
                     else:
                         # Curve not traced on this object: keep the layout aligned
                         # with a block of missing landmarks for the imputation path.
@@ -2781,9 +2784,7 @@ def delete_curve_from_dataset(dataset, curve_index):
     remaining = [c for i, c in enumerate(config) if i != curve_index]
     remaining_ids = [c["id"] for c in remaining]
     fixed = config[0].get("start", 0)
-    new_config = mu.build_curve_config(
-        fixed, [{"n": c.get("n", 0), "name": c.get("name", ""), "desc": c.get("desc", "")} for c in remaining]
-    )
+    new_config = mu.build_curve_config(fixed, mu.curve_scheme_entries(remaining))
     id_map = {old: new["id"] for old, new in zip(remaining_ids, new_config)}
 
     dataset.set_curve_config(new_config)

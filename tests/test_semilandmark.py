@@ -511,7 +511,7 @@ def _build_dialog(qtbot, landmarks=None):
     dlg.edtLandmarkStr = table
     curve_table = QTableWidget()
     qtbot.addWidget(curve_table)
-    curve_table.setColumnCount(3)
+    curve_table.setColumnCount(4)
     dlg.curveTable = curve_table
     dlg._populating_curve_table = False
     curve_table.itemChanged.connect(dlg.on_curve_cell_changed)
@@ -553,7 +553,7 @@ class TestObjectDialogFinishCurve:
 
     def test_empty_scheme_creates_first_curve_and_asks_n(self, qtbot):
         dlg = _build_dialog(qtbot)  # empty curve config, 2 fixed landmarks
-        with patch("dialogs.object_dialog.QInputDialog.getInt", return_value=(15, True)):
+        with patch.object(ObjectDialog, "_ask_new_curve_settings", return_value=(15, None)):
             dlg.finish_curve([[0, 0], [1, 0]])
         config = dlg.curve_config
         assert [c["id"] for c in config] == ["curve1"]
@@ -563,7 +563,7 @@ class TestObjectDialogFinishCurve:
 
     def test_new_curve_prompt_cancelled_is_noop(self, qtbot):
         dlg = _build_dialog(qtbot)
-        with patch("dialogs.object_dialog.QInputDialog.getInt", return_value=(0, False)):
+        with patch.object(ObjectDialog, "_ask_new_curve_settings", return_value=None):
             dlg.finish_curve([[0, 0], [1, 0]])
         assert dlg.curve_raw_map == {}
         assert dlg.curve_config == []
@@ -571,7 +571,7 @@ class TestObjectDialogFinishCurve:
     def test_trace_beyond_scheme_grows_it(self, qtbot):
         dlg = self._dlg(qtbot, [SCHEME[0]])  # one defined curve
         dlg.finish_curve([[0, 0], [1, 0]])  # fills curve1 (existing, no prompt)
-        with patch("dialogs.object_dialog.QInputDialog.getInt", return_value=(6, True)):
+        with patch.object(ObjectDialog, "_ask_new_curve_settings", return_value=(6, None)):
             dlg.finish_curve([[2, 2], [3, 3]])  # new curve -> prompt
         config = dlg.curve_config
         assert [c["id"] for c in config] == ["curve1", "curve2"]
@@ -589,7 +589,7 @@ class TestObjectDialogFinishCurve:
         named = [dict(SCHEME[0], name="margin", desc="outer edge")]
         dlg = self._dlg(qtbot, named)
         dlg.finish_curve([[0, 0], [1, 0]])
-        with patch("dialogs.object_dialog.QInputDialog.getInt", return_value=(6, True)):
+        with patch.object(ObjectDialog, "_ask_new_curve_settings", return_value=(6, None)):
             dlg.finish_curve([[2, 2], [3, 3]])
         assert dlg.curve_config[0]["name"] == "margin"
         assert dlg.curve_config[0]["desc"] == "outer edge"
@@ -607,8 +607,8 @@ class TestObjectDialogCurveTable:
         dlg.show_curves()
         assert dlg.curveTable.rowCount() == 2
         assert dlg.curveTable.item(0, 1).text() == "10"  # N
-        assert dlg.curveTable.item(0, 2).text() == "✓"  # curve1 traced
-        assert dlg.curveTable.item(1, 2).text() == ""  # curve2 not traced
+        assert dlg.curveTable.item(0, 3).text() == "✓"  # curve1 traced
+        assert dlg.curveTable.item(1, 3).text() == ""  # curve2 not traced
 
     def test_editing_n_updates_config_dataset_wide(self, qtbot):
         dlg = self._dlg(qtbot, SCHEME)
@@ -750,7 +750,7 @@ class TestCurveEditingHeldInMemory:
         dlg = _build_dialog(qtbot)
         dlg.dataset = ds
         dlg.object = obj
-        with patch("dialogs.object_dialog.QInputDialog.getInt", return_value=(4, True)):
+        with patch.object(ObjectDialog, "_ask_new_curve_settings", return_value=(4, None)):
             dlg.finish_curve([[10, 10], [20, 10], [30, 10]])
         # Held in the dialog's working copies...
         assert "curve1" in dlg.curve_raw_map
@@ -889,9 +889,9 @@ class TestDeleteCurve:
             "curve3": [[4, 4], [5, 5]],
         }
         dlg.delete_curve("curve2")
-        # Re-tracing fills the emptied curve2 slot; no QInputDialog prompt because
+        # Re-tracing fills the emptied curve2 slot; no new-curve prompt because
         # the curve already exists in the scheme (its count is dataset-wide).
-        with patch("dialogs.object_dialog.QInputDialog.getInt") as prompt:
+        with patch.object(ObjectDialog, "_ask_new_curve_settings") as prompt:
             dlg.finish_curve([[9, 9], [8, 8]])
         prompt.assert_not_called()
         assert dlg.curve_raw_map["curve2"] == [[9, 9], [8, 8]]

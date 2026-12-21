@@ -28,7 +28,6 @@ from PyQt5.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QHeaderView,
-    QInputDialog,
     QLabel,
     QLineEdit,
     QMenu,
@@ -52,6 +51,8 @@ from PyQt5.QtWidgets import (
 import MdUtils as mu
 from components.widgets import PicButton
 from dialogs.calibration_dialog import CalibrationDialog
+from dialogs.curve_fit_dialog import CurveFitDialog
+from dialogs.new_curve_dialog import NewCurveDialog
 from MdConstants import ICONS as ICON
 from MdHelpers import guard_slot
 from MdModel import MdDataset, MdObject, MdObjectOps, impute_missing_landmarks
@@ -148,16 +149,18 @@ class ObjectDialog(QDialog):
         self.edtObjectDesc = QTextEdit()
         self.edtObjectDesc.setMaximumHeight(100)
         self.edtLandmarkStr = QTableWidget()
-        # Semi-landmark curves for this object: id, editable name, traced
-        # start/end point, and the dataset-wide semi-landmark count N (editable).
+        # Semi-landmark curves for this object: editable name, the dataset-wide
+        # semi-landmark count N and polynomial fit (both editable), and whether
+        # this object has traced the curve.
         self.curveTable = QTableWidget()
-        self.curveTable.setColumnCount(3)
-        self.curveTable.setHorizontalHeaderLabels([self.tr("Name"), self.tr("N"), self.tr("Traced")])
-        # Name takes the free space; N and Traced only as wide as their contents.
+        self.curveTable.setColumnCount(4)
+        self.curveTable.setHorizontalHeaderLabels([self.tr("Name"), self.tr("N"), self.tr("Fit"), self.tr("Traced")])
+        # Name takes the free space; the rest only as wide as their contents.
         _curve_header = self.curveTable.horizontalHeader()
         _curve_header.setSectionResizeMode(0, QHeaderView.Stretch)
         _curve_header.setSectionResizeMode(1, QHeaderView.ResizeToContents)
         _curve_header.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        _curve_header.setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.curveTable.setMaximumHeight(150)
         self._populating_curve_table = False
         self.curveTable.itemChanged.connect(self.on_curve_cell_changed)
@@ -1358,29 +1361,29 @@ class ObjectDialog(QDialog):
         # in the table).
         target = next((c for c in config if c.get("id") not in self.curve_raw_map), None)
         if target is None:
-            # A brand-new curve: ask how many semi-landmarks it carries (this
-            # count is dataset-wide and can be changed later in the curve table).
-            # The existing curves are rebuilt from their full entries, not just
-            # their counts, so their names and descriptions survive the new one.
+            # A brand-new curve: ask how many semi-landmarks it carries and
+            # whether they follow a fitted polynomial. Both are dataset-wide and
+            # can be changed later in the curve table; both default to the
+            # previous curve's. The existing curves are rebuilt from their full
+            # entries, so their names, descriptions and fits survive the new one.
             if config:
                 fixed_count = config[0].get("start", len(self.landmark_list))
-                entries = [{"n": c.get("n", 0), "name": c.get("name", ""), "desc": c.get("desc", "")} for c in config]
-                default_n = entries[-1]["n"] if entries else 10
+                entries = mu.curve_scheme_entries(config)
+                default_n = entries[-1]["n"]
+                default_fit = mu.curve_fit_degree(entries[-1])
             else:
                 fixed_count = len(self.landmark_list)
                 entries = []
                 default_n = 10
-            n, ok = QInputDialog.getInt(
-                self,
-                self.tr("Semi-landmarks"),
-                self.tr("Number of semi-landmarks on this curve:"),
-                default_n,
-                2,
-                1000,
-            )
-            if not ok:
+                default_fit = None
+            answer = self._ask_new_curve_settings(default_n, default_fit)
+            if answer is None:
                 return
-            entries.append(n)
+            n, fit_degree = answer
+            entry = {"n": n}
+            if fit_degree is not None:
+                entry["fit"] = mu.polynomial_fit(fit_degree)
+            entries.append(entry)
             self.curve_config = mu.build_curve_config(fixed_count, entries)
             target = self.curve_config[-1]
         self.curve_raw_map[target["id"]] = [list(p) for p in raw_points]
@@ -1391,10 +1394,21 @@ class ObjectDialog(QDialog):
             # raw points stay the editable points.
             self.curve_anchor_map.pop(target["id"], None)
         self.curve_trace_changed()
-        # The N prompt ran a nested event loop; force an immediate repaint so the
-        # new curve shows without waiting for the next event.
+        # The new-curve prompt ran a nested event loop; force an immediate repaint
+        # so the new curve shows without waiting for the next event.
         if self.object_view is not None:
             self.object_view.repaint()
+
+    def _ask_new_curve_settings(self, default_n, default_fit_degree):
+        """Ask for a new curve's semi-landmark count and polynomial fit.
+
+        Returns ``(n, fit_degree)`` -- ``fit_degree`` is None for no fit -- or
+        None when the user cancels.
+        """
+        dlg = NewCurveDialog(self, n=default_n, fit_degree=default_fit_degree)
+        if dlg.exec_() != QDialog.Accepted:
+            return None
+        return dlg.semi_landmark_count(), dlg.fit_degree()
 
     def curve_trace_changed(self):
         """A curve's raw trace changed: refresh the table and repaint. Curves are
@@ -1412,14 +1426,114 @@ class ObjectDialog(QDialog):
             self.curveTable.setRowCount(len(config))
             for row, curve in enumerate(config):
                 traced = curve.get("id") in self.curve_raw_map
-                # Name (0) and N (1) are editable; Traced (2) is a read-only mark.
+                # Name (0) and N (1) are editable, Fit (2) is a drop-down, and
+                # Traced (3) is a read-only mark.
                 self.curveTable.setItem(row, 0, QTableWidgetItem(curve.get("name", "")))
                 self.curveTable.setItem(row, 1, QTableWidgetItem(str(curve.get("n", 0))))
+                self.curveTable.setCellWidget(row, 2, self._curve_fit_combo(row, mu.curve_fit_degree(curve)))
                 traced_item = QTableWidgetItem("✓" if traced else "")
                 traced_item.setFlags(traced_item.flags() & ~Qt.ItemIsEditable)
-                self.curveTable.setItem(row, 2, traced_item)
+                self.curveTable.setItem(row, 3, traced_item)
         finally:
             self._populating_curve_table = False
+
+    def _curve_fit_combo(self, row, degree):
+        """Drop-down for a curve's fit: none, or a polynomial of degree 1..max."""
+        combo = QComboBox()
+        combo.addItem(self.tr("None"), None)
+        for d in range(1, mu.CURVE_FIT_MAX_DEGREE + 1):
+            combo.addItem(self.tr("Poly {}").format(d), d)
+        index = combo.findData(degree) if degree is not None else 0
+        if index < 0:
+            # A degree past the list (a scheme from elsewhere): show it as is.
+            combo.addItem(self.tr("Poly {}").format(degree), degree)
+            index = combo.count() - 1
+        combo.setCurrentIndex(index)
+        combo.setToolTip(
+            self.tr(
+                "Space this curve's semi-landmarks along a polynomial fitted to the trace. "
+                "Applies to every object in the dataset. Right-click the curve and choose "
+                "Fit Curve to see its equation."
+            )
+        )
+        combo.currentIndexChanged.connect(lambda _index, r=row, c=combo: self.on_curve_fit_changed(r, c.currentData()))
+        return combo
+
+    def on_curve_fit_changed(self, row, degree):
+        """Choosing a curve's fit (None = the raw trace); held in memory.
+
+        Dataset-wide, like N, and written to the database on Save. Does not
+        rebuild the table: the drop-down that sent this already shows the
+        choice, and replacing it from inside its own signal would delete it.
+        """
+        if self._populating_curve_table or row >= len(self.curve_config):
+            return
+        self._set_fit_entry(self.curve_config[row], degree)
+        for view in (self.object_view_2d, self.object_view_3d):
+            if view is not None:
+                view.update()
+
+    @staticmethod
+    def _set_fit_entry(curve, degree):
+        if degree is None:
+            curve.pop("fit", None)
+        else:
+            curve["fit"] = mu.polynomial_fit(degree)
+
+    def set_curve_fit(self, curve_id, degree):
+        """Set a curve's fit (None = no fit) and refresh the table and views.
+
+        Held in memory and dataset-wide, like the Fit drop-down.
+        """
+        for curve in self.curve_config:
+            if curve.get("id") == curve_id:
+                self._set_fit_entry(curve, degree)
+                break
+        else:
+            return
+        self.show_curves()
+        for view in (self.object_view_2d, self.object_view_3d):
+            if view is not None:
+                view.update()
+
+    def _curve_title(self, row):
+        """ "Curve 2 (margin)": the curve's number, and its name if it has one."""
+        title = self.tr("Curve {}").format(row + 1)
+        name = self.curve_config[row].get("name")
+        return f"{title} ({name})" if name else title
+
+    def open_curve_fit_dialog(self, curve_id):
+        """Try fits on a curve and see its equation (Fit Curve... menus).
+
+        Each change in the dialog is applied at once so the curve redraws as
+        the user tries degrees; Cancel puts back exactly what the curve had,
+        including a fit this version could not read.
+        """
+        row = next((i for i, c in enumerate(self.curve_config) if c.get("id") == curve_id), None)
+        if row is None:
+            return
+        curve = self.curve_config[row]
+        had_fit = "fit" in curve
+        saved_fit = copy.deepcopy(curve.get("fit"))
+        dlg = CurveFitDialog(
+            self,
+            self._curve_title(row),
+            self.curve_raw_map.get(curve_id),
+            mu.curve_fit_degree(curve),
+            on_change=lambda degree: self.set_curve_fit(curve_id, degree),
+        )
+        if dlg.exec_() == QDialog.Accepted:
+            return
+        curve = next((c for c in self.curve_config if c.get("id") == curve_id), None)
+        if curve is None:
+            return
+        curve.pop("fit", None)
+        if had_fit:
+            curve["fit"] = saved_fit
+        self.show_curves()
+        for view in (self.object_view_2d, self.object_view_3d):
+            if view is not None:
+                view.update()
 
     def select_curve_row(self, curve_id):
         """Select the curve's row in the table (which enables editing it)."""
@@ -1461,8 +1575,13 @@ class ObjectDialog(QDialog):
         if row < 0 or row >= len(self.curve_config):
             return
         menu = QMenu(self)
+        fit_action = menu.addAction(self.tr("Fit Curve..."))
+        menu.addSeparator()
         del_action = menu.addAction(self.tr("Delete Curve (all specimens)"))
-        if menu.exec_(self.curveTable.viewport().mapToGlobal(pos)) is del_action:
+        action = menu.exec_(self.curveTable.viewport().mapToGlobal(pos))
+        if action is fit_action:
+            self.open_curve_fit_dialog(self.curve_config[row]["id"])
+        elif action is del_action:
             self.delete_curve_dataset_wide(row)
 
     def delete_curve_dataset_wide(self, row):
@@ -1544,9 +1663,9 @@ class ObjectDialog(QDialog):
             return
         # Rebuild the scheme with the new count; start indices shift for every
         # following curve. This is a dataset-level change (all specimens share it),
-        # applied to the database on Save. Names/descriptions are preserved.
+        # applied to the database on Save. Names, descriptions and fits are kept.
         fixed_count = config[0].get("start", 0)
-        curves = [{"n": c.get("n", 0), "name": c.get("name", ""), "desc": c.get("desc", "")} for c in config]
+        curves = mu.curve_scheme_entries(config)
         curves[row]["n"] = new_n
         self.curve_config = mu.build_curve_config(fixed_count, curves)
         self.show_curves()

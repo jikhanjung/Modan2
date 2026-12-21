@@ -558,7 +558,7 @@ class ObjectViewer2D(QLabel):
             raw = raw_map.get(curve.get("id"))
             if raw and len(raw) >= 2:
                 with contextlib.suppress(ValueError):
-                    semis.extend(mu.resample_polyline(raw, curve.get("n", 0)))
+                    semis.extend(mu.curve_semi_landmarks(raw, curve))
         return semis
 
     def _curve_anchor_map(self):
@@ -683,7 +683,7 @@ class ObjectViewer2D(QLabel):
         return seg_idx + 1
 
     def _show_curve_context_menu(self, global_pos):
-        """Right-click menu in curve mode: delete a point and/or the curve."""
+        """Right-click menu on a curve: its fit, and deleting a point or the curve."""
         from PyQt5.QtWidgets import QMenu
 
         curr_pos = [self.mouse_curr_x, self.mouse_curr_y]
@@ -693,12 +693,18 @@ class ObjectViewer2D(QLabel):
 
         point_idx = self._curve_point_within_threshold(curr_pos) if target_id == self.selected_curve_id else -1
         menu = QMenu(self)
+        fit_action = None
+        if self.object_dialog is not None and hasattr(self.object_dialog, "open_curve_fit_dialog"):
+            fit_action = menu.addAction(self.tr("Fit Curve..."))
+            menu.addSeparator()
         del_point_action = menu.addAction(self.tr("Delete Point")) if point_idx >= 0 else None
         del_curve_action = menu.addAction(self.tr("Delete Curve"))
         action = menu.exec_(global_pos)
         if action is None:
             return
-        if action is del_point_action:
+        if action is fit_action:
+            self.object_dialog.open_curve_fit_dialog(target_id)
+        elif action is del_point_action:
             raw = self._selected_curve_raw()
             if raw is not None and len(raw) > 2:
                 raw.pop(point_idx)
@@ -1547,6 +1553,13 @@ class ObjectViewer2D(QLabel):
                 continue
             canvas_pts = [(int(self._2canx(p[0])), int(self._2cany(p[1]))) for p in raw]
 
+            # The line the semi-landmarks sit on: the fitted polynomial for a
+            # fitted curve, otherwise the trace itself.
+            path = raw
+            if len(raw) >= 2:
+                with contextlib.suppress(ValueError):
+                    path = mu.curve_path(raw, curve)
+
             if self.show_curve:
                 # Draw the selected curve's line thicker so it stands out.
                 line_width = 3 if curve.get("id") == self.selected_curve_id else 1
@@ -1554,10 +1567,18 @@ class ObjectViewer2D(QLabel):
                 painter.setBrush(Qt.NoBrush)
                 for j in range(len(canvas_pts) - 1):
                     painter.drawLine(*canvas_pts[j], *canvas_pts[j + 1])
+                if path is not raw:
+                    # A fitted curve, dashed in the semi-landmark colour: the
+                    # line the semi-landmarks are spaced along, over the trace
+                    # it was fitted to.
+                    painter.setPen(QPen(semi_color, line_width + 1, Qt.DashLine))
+                    fit_pts = [(int(self._2canx(p[0])), int(self._2cany(p[1]))) for p in path]
+                    for j in range(len(fit_pts) - 1):
+                        painter.drawLine(*fit_pts[j], *fit_pts[j + 1])
 
             if self.show_semi_landmark and len(raw) >= 2:
                 try:
-                    semis = mu.resample_polyline(raw, curve.get("n", 0))
+                    semis = mu.resample_polyline(path, curve.get("n", 0))
                 except ValueError:
                     semis = []
                 for i, pt in enumerate(semis, start=1):

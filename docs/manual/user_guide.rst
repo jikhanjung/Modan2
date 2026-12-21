@@ -412,10 +412,11 @@ point count at any time. Semi-landmark curves are a **2D** feature.
 2. Click along the curve to lay down points
 3. Press **Enter** or **double-click** to accept the trace; press **Esc** or
    **right-click** to cancel
-4. For a brand-new curve you are asked **"Number of semi-landmarks on this
-   curve"** (10 for the first curve, then the previous curve's count). This
-   count is dataset-wide, so it applies to that curve
-   on every specimen.
+4. For a brand-new curve you are asked the **"Number of semi-landmarks on this
+   curve"** (10 for the first curve, then the previous curve's count) and
+   whether to **Fit curve** (see below; off for the first curve, then as the
+   previous curve). Both are dataset-wide, so they apply to that curve on every
+   specimen.
 
 **Snap to curve (live-wire edge detection)** — on by default in Curve mode. The
 trace snaps to the strongest image edge between your clicks, so a clean outline
@@ -427,6 +428,28 @@ trace so the semi-landmarks sit on a clean curve, while the points you clicked
 stay put. Toggle with the **"Smooth curve"** checkbox. (Snap and Smooth are only
 available in Curve mode.)
 
+**Fit curve (polynomial)** — places the semi-landmarks along a polynomial curve
+fitted to the trace instead of along the trace itself, which evens out a wobbly
+or jagged trace. Check **"Fit curve"** and choose a **Degree** (1–10, default 3)
+when a new curve asks for its point count, or change it later in the **Fit**
+column of the curve table or with **Fit Curve...** (below). The fitted curve
+passes through both ends of the
+trace; in between, x and y are each fitted as a polynomial of the distance along
+the trace, so it also works for curves that run vertically or turn back. It is
+drawn as a dashed line in the semi-landmark colour. A higher degree follows the
+trace more closely, and its noise with it. The trace itself is kept unchanged,
+so turning the fit off brings back the original semi-landmarks. Like the point
+count, the fit is dataset-wide.
+
+**Fit Curve...** — right-click a curve (in the image, or its row in the curve
+table) and choose **Fit Curve...** to try other degrees and see the fitted
+curve's equation. Changing **Degree** or **Fit curve** redraws the curve at
+once; **OK** keeps the change and **Cancel** puts back what the curve had. The
+equation is written for this object's trace as ``x(t)`` and ``y(t)``, polynomials
+in ``t``, which runs along the trace by length from 0 at its start to 1 at its
+end, in the coordinates of the landmark table. **Copy** copies the equations
+together with a tab-separated table of the coefficients.
+
 **Editing a traced curve**:
 
 - Click a curve to select it (it draws thicker, with square anchor handles)
@@ -436,8 +459,9 @@ available in Curve mode.)
   as you drag
 
 **The curve table** (in the Object Dialog) lists each curve with **Name**, **N**
-(point count), and **Traced** (✓). Editing **N** re-resamples the curve.
-Right-click a row → **"Delete Curve (all specimens)"** removes that curve from the
+(point count), **Fit** (None, or Poly 1–10), and **Traced** (✓). Changing **N**
+or **Fit** re-resamples the curve. Right-click a row for **Fit Curve...**
+(above), or for **"Delete Curve (all specimens)"** to remove that curve from the
 whole dataset.
 
 Curves are held in memory while you work and written to the database on **Save**.
@@ -489,7 +513,8 @@ In the Object Dialog, customize visualization:
 - **Show Estimated**: hollow circles at estimated positions of missing landmarks
 - **Show Expected**: predicted positions of not-yet-placed landmarks (see
   Digitizing Aids)
-- **Curve**: show the raw traced curves
+- **Curve**: show the raw traced curves (and, for a fitted curve, the fitted
+  polynomial as a dashed line)
 - **Semi-LM**: show the derived semi-landmarks
 - **3D Model** / **Rotate** (3D objects): show the mesh and auto-rotate it
 
@@ -897,7 +922,7 @@ Object Dialog (Curve mode)
 
 - **Enter** / **double-click** - Accept the current trace
 - **Esc** / **right-click** - Cancel the current trace
-- **Right-click a curve point** - Delete Point / Delete Curve
+- **Right-click a curve** - Fit Curve... / Delete Point / Delete Curve
 - ``Ctrl+W`` - Close the dialog
 
 Preferences

@@ -2123,6 +2123,196 @@ def smooth_polyline(points, iterations=2, pin_ends=True):
     return [p.tolist() for p in pts]
 
 
+# Polynomial fitting of semi-landmark curves (see fit_polyline_polynomial). A
+# curve's fit is part of the dataset's curve scheme, like its count N.
+CURVE_FIT_DEFAULT_DEGREE = 3
+CURVE_FIT_MAX_DEGREE = 10
+# How many points the fitted curve is evaluated at. Dense enough that resampling
+# it by arc length puts the semi-landmarks on the curve rather than on chords.
+CURVE_FIT_SAMPLES = 200
+
+
+def fit_polyline_polynomial(points, degree, samples=CURVE_FIT_SAMPLES):
+    """Fit a polynomial curve to a traced polyline, keeping its two endpoints.
+
+    The fit is parametric: each coordinate -- x(t), y(t) (and z(t)) -- is a
+    polynomial of ``degree`` in the arc-length parameter t in [0, 1], fitted by
+    least squares. Fitting y = f(x) instead would fail on a curve that runs
+    vertically or turns back on itself; the parametric form works for any open
+    curve.
+
+    The endpoints are pinned. A curve usually runs between two fixed landmarks
+    or points the user clicked, and the semi-landmarks at its ends should stay
+    on them (as they do with smoothing). Each coordinate is the chord between
+    the endpoints plus ``t (1 - t) q(t)``, where q has degree ``degree - 2``:
+    degree 1 is the straight chord, degree 2 a parabola through both ends.
+
+    The trace is first resampled to ``samples`` equidistant points, so that a
+    densely traced stretch (a live-wire path is one point per pixel) does not
+    outweigh a sparsely clicked one.
+
+    Args:
+        points: ordered ``[x, y(, z)]`` points of an open curve.
+        degree: polynomial degree, ``>= 1``.
+        samples: number of points returned, ``>= 2``.
+
+    Returns:
+        list of ``samples`` points along the fitted curve; the first and last
+        are the trace's own endpoints.
+
+    Raises:
+        ValueError: fewer than 2 input points, ``degree < 1`` or ``samples < 2``.
+    """
+    t, start, end, basis, coef = _polynomial_fit_parts(points, degree, samples)
+    fitted = start + np.outer(t, end - start)
+    if basis is not None:
+        fitted = fitted + basis @ coef
+    fitted[0], fitted[-1] = start, end
+    return fitted.tolist()
+
+
+def _polynomial_fit_parts(points, degree, samples):
+    """The least-squares fit behind :func:`fit_polyline_polynomial`.
+
+    Returns ``(t, start, end, basis, coef)``: the arc-length parameters, the
+    pinned endpoints, and the bump basis with its fitted Chebyshev
+    coefficients (both None for degree 1, which is the chord alone).
+    """
+    degree = int(degree)
+    if degree < 1:
+        raise ValueError("fit_polyline_polynomial needs degree >= 1")
+    if samples < 2:
+        raise ValueError("fit_polyline_polynomial needs samples >= 2")
+    # Equidistant along the trace, so linspace(0, 1) is their arc-length parameter.
+    dense = np.asarray(resample_polyline(points, samples), dtype=float)
+    t = np.linspace(0.0, 1.0, samples)
+    # The trace's own endpoints, exactly (resampling may be off in the last bit).
+    pts = np.asarray(points, dtype=float)
+    start, end = pts[0].copy(), pts[-1].copy()
+    if degree < 2:
+        return t, start, end, None, None
+    # Chebyshev polynomials on [-1, 1] keep the least-squares system well
+    # conditioned at higher degrees; t (1 - t) makes every term vanish at both
+    # ends, which is what pins the endpoints.
+    basis = np.polynomial.chebyshev.chebvander(2.0 * t - 1.0, degree - 2) * (t * (1.0 - t))[:, None]
+    coef, *_ = np.linalg.lstsq(basis, dense - (start + np.outer(t, end - start)), rcond=None)
+    return t, start, end, basis, coef
+
+
+def polynomial_fit_coefficients(points, degree, samples=CURVE_FIT_SAMPLES):
+    """The fitted curve of :func:`fit_polyline_polynomial` as an equation.
+
+    Returns an array of shape ``(degree + 1, dim)``: row ``i`` holds, for each
+    coordinate, the coefficient of ``t**i``, so that
+    ``x(t) = sum(c[i, 0] * t**i)`` with t in [0, 1] running along the trace
+    by length. Row 0 is the trace's start, and the rows sum to its end.
+
+    Raises:
+        ValueError: as :func:`fit_polyline_polynomial`.
+    """
+    degree = int(degree)
+    t, start, end, basis, coef = _polynomial_fit_parts(points, degree, samples)
+    poly = np.polynomial.Polynomial
+    s = poly([-1.0, 2.0])  # the Chebyshev variable, s = 2t - 1
+    bump = poly([0.0, 1.0, -1.0])  # t (1 - t)
+    out = np.zeros((degree + 1, start.size))
+    for j in range(start.size):
+        p = poly([start[j], end[j] - start[j]])
+        if coef is not None:
+            p = p + poly(np.polynomial.chebyshev.cheb2poly(coef[:, j]))(s) * bump
+        c = p.coef[: degree + 1]
+        out[: c.size, j] = c
+    return out
+
+
+_SUPERSCRIPT_DIGITS = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def format_polynomial(coefficients, var="t", precision=6):
+    """A polynomial written out, lowest power first: ``"3 - 2·t + 0.5·t²"``.
+
+    ``coefficients[i]`` multiplies ``var**i``; numbers get ``precision``
+    significant digits, and exact zeros are left out (``"0"`` if all are).
+    """
+    out = ""
+    for power, c in enumerate(coefficients):
+        c = float(c)
+        if c == 0.0:
+            continue
+        body = f"{abs(c):.{precision}g}"
+        if power >= 1:
+            body += f"·{var}"
+        if power >= 2:
+            body += str(power).translate(_SUPERSCRIPT_DIGITS)
+        if not out:
+            out = ("-" if c < 0 else "") + body
+        else:
+            out += (" - " if c < 0 else " + ") + body
+    return out or "0"
+
+
+def polynomial_fit(degree):
+    """The ``fit`` entry of a curve scheme for a polynomial of ``degree``."""
+    return {"type": "polynomial", "degree": int(degree)}
+
+
+def curve_fit_degree(curve):
+    """Polynomial degree a curve (scheme entry) is fitted with, or None.
+
+    None when the curve has no fit, or one this version cannot read -- the
+    curve then falls back to its raw trace rather than failing.
+    """
+    fit = curve.get("fit") if isinstance(curve, dict) else None
+    if not isinstance(fit, dict) or fit.get("type") != "polynomial":
+        return None
+    try:
+        degree = int(fit.get("degree"))
+    except (TypeError, ValueError):
+        return None
+    return degree if degree >= 1 else None
+
+
+def curve_path(raw, curve):
+    """The line a curve's semi-landmarks are spaced along.
+
+    The fitted polynomial when the curve (a scheme entry) has a fit, otherwise
+    the raw trace itself (returned as given).
+
+    Raises:
+        ValueError: from :func:`fit_polyline_polynomial` for fewer than 2 points.
+    """
+    degree = curve_fit_degree(curve)
+    if degree is None:
+        return raw
+    return fit_polyline_polynomial(raw, degree)
+
+
+def curve_semi_landmarks(raw, curve):
+    """A curve's semi-landmarks: ``curve["n"]`` points equidistant along
+    :func:`curve_path`. Display and analysis both derive them through here.
+
+    Raises:
+        ValueError: fewer than 2 raw points, or ``n < 2``.
+    """
+    return resample_polyline(curve_path(raw, curve), curve.get("n", 0))
+
+
+def curve_scheme_entries(config):
+    """The per-curve entries :func:`build_curve_config` rebuilds a scheme from.
+
+    Rebuilding renumbers ids and recomputes start indices; everything else a
+    curve carries (count, name, description, fit) has to travel through here,
+    or a rebuild silently drops it.
+    """
+    entries = []
+    for curve in config:
+        entry = {"n": curve.get("n", 0), "name": curve.get("name", ""), "desc": curve.get("desc", "")}
+        if curve_fit_degree(curve) is not None:
+            entry["fit"] = dict(curve["fit"])
+        entries.append(entry)
+    return entries
+
+
 def build_landmarks_with_curves(fixed_landmarks, curves):
     """Assemble a landmark list and its curve configuration.
 
@@ -2170,24 +2360,31 @@ def build_curve_config(fixed_count, curves):
     Args:
         fixed_count: number of fixed landmarks that precede the curves (K).
         curves: ordered per-curve entries, each either an int count or a dict
-            ``{"n": int, "name": str?}``.
+            ``{"n": int, "name": str?, "desc": str?, "fit": dict?}`` (see
+            :func:`curve_scheme_entries`).
 
     Returns:
-        list of ``{"id", "n", "method", "start", "name"}`` (empty if no curves).
+        list of ``{"id", "n", "method", "start", "name", "desc"}`` (empty if no
+        curves), plus ``"fit"`` for a curve fitted with a polynomial.
     """
     config = []
     start = int(fixed_count)
     for i, curve in enumerate(curves):
+        degree = None
         if isinstance(curve, dict):
             n = int(curve.get("n", 0))
             name = curve.get("name", "")
             desc = curve.get("desc", "")
+            degree = curve_fit_degree(curve)
         else:
             n = int(curve)
             name = ""
             desc = ""
-        config.append(
-            {"id": f"curve{i + 1}", "n": n, "method": "equidistant", "start": start, "name": name, "desc": desc}
-        )
+        entry = {"id": f"curve{i + 1}", "n": n, "method": "equidistant", "start": start, "name": name, "desc": desc}
+        # Only a fitted curve carries the key, so a scheme without fits is
+        # stored exactly as before.
+        if degree is not None:
+            entry["fit"] = polynomial_fit(degree)
+        config.append(entry)
         start += n
     return config

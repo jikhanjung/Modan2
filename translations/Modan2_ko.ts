@@ -19,47 +19,47 @@
         <translation>그룹 변수</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="480"/>
+        <location filename="../components/widgets/analysis_info.py" line="482"/>
         <source>leave-one-out cross-validation</source>
         <translation>leave-one-out 교차검증</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="483"/>
+        <location filename="../components/widgets/analysis_info.py" line="485"/>
         <source>stratified {}-fold cross-validation</source>
         <translation>층화 {}겹 교차검증</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="496"/>
+        <location filename="../components/widgets/analysis_info.py" line="498"/>
         <source>No CVA results: the analysis had no CVA grouping variable, or CVA failed.</source>
         <translation>CVA 결과가 없습니다. 분석에 CVA 그룹화 변수가 없었거나 CVA가 실패했습니다.</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="498"/>
+        <location filename="../components/widgets/analysis_info.py" line="500"/>
         <source>Classification accuracy was not saved with this analysis. Run it again to see it.</source>
         <translation>이 분석에는 분류 정확도가 저장되어 있지 않습니다. 분석을 다시 실행하면 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="501"/>
+        <location filename="../components/widgets/analysis_info.py" line="503"/>
         <source>Classification accuracy: not available (too few specimens to cross-validate)</source>
         <translation>분류 정확도: 계산할 수 없음 (교차검증하기에 표본이 너무 적음)</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="504"/>
+        <location filename="../components/widgets/analysis_info.py" line="506"/>
         <source>Classification accuracy: {:.1f}% ({})</source>
         <translation>분류 정확도: {:.1f}% ({})</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="506"/>
+        <location filename="../components/widgets/analysis_info.py" line="508"/>
         <source>chance {:.1f}%</source>
         <translation>우연 수준 {:.1f}%</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="508"/>
+        <location filename="../components/widgets/analysis_info.py" line="510"/>
         <source>resubstitution {:.1f}%</source>
         <translation>재대입 {:.1f}%</translation>
     </message>
     <message>
-        <location filename="../components/widgets/analysis_info.py" line="510"/>
+        <location filename="../components/widgets/analysis_info.py" line="512"/>
         <source>{} of {} variables used</source>
         <translation>변수 {1}개 중 {0}개 사용</translation>
     </message>
@@ -70,6 +70,59 @@
         <location filename="../dialogs/analysis_result_dialog.py" line="35"/>
         <source>Modan2 - Dataset Analysis</source>
         <translation>모단2 - 데이터셋 분석</translation>
+    </message>
+</context>
+<context>
+    <name>CurveFitDialog</name>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="47"/>
+        <source>Fit curve</source>
+        <translation>곡선 적합</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="48"/>
+        <source>Degree:</source>
+        <translation>차수:</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="59"/>
+        <source>Copy</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="106"/>
+        <source>Not fitted: the semi-landmarks are spaced along the trace itself.</source>
+        <translation>적합하지 않음: 준랜드마크를 추적한 선 자체를 따라 배치합니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="108"/>
+        <source>This object has not traced this curve, so there is no equation to show. The fit applies to every object in the dataset.</source>
+        <translation>이 개체에서는 이 곡선을 추적하지 않아 보여 줄 식이 없습니다. 적합 설정은 데이터셋의 모든 개체에 적용됩니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="117"/>
+        <source>Polynomial of degree {}, fitted to this object&apos;s trace.</source>
+        <translation>이 개체의 추적선에 적합한 {}차 다항식입니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="118"/>
+        <source>t runs along the trace by length: 0 at its start, 1 at its end.</source>
+        <translation>t는 추적선을 따라 잰 길이의 비율입니다. 시작점에서 0, 끝점에서 1입니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="119"/>
+        <source>The curve passes through both ends of the trace.</source>
+        <translation>곡선은 추적선의 양 끝점을 지납니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="120"/>
+        <source>Coordinates are those of the landmark table.</source>
+        <translation>좌표는 랜드마크 표의 좌표와 같습니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/curve_fit_dialog.py" line="122"/>
+        <source>power</source>
+        <translation>거듭제곱</translation>
     </message>
 </context>
 <context>
@@ -545,7 +598,7 @@
         <translation>새 변수</translation>
     </message>
     <message>
-        <location filename="../dialogs/dataset_dialog.py" line="523"/>
+        <location filename="../dialogs/dataset_dialog.py" line="530"/>
         <source>Are you sure to delete this dataset?</source>
         <translation>데이터셋을 삭제하시겠습니까?</translation>
     </message>
@@ -605,7 +658,7 @@
         <translation>변수</translation>
     </message>
     <message>
-        <location filename="../dialogs/dataset_dialog.py" line="437"/>
+        <location filename="../dialogs/dataset_dialog.py" line="444"/>
         <source>Delete Curve (all specimens)</source>
         <translation>곡선 삭제 (모든 개체)</translation>
     </message>
@@ -957,72 +1010,72 @@ If you keep them, they are imported as real coordinates.</source>
 <context>
     <name>ModanMainWindow</name>
     <message>
-        <location filename="../Modan2.py" line="297"/>
+        <location filename="../Modan2.py" line="296"/>
         <source>New Dataset<byte value="x9"/>Ctrl+N</source>
         <translation>새 데이터셋	Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="276"/>
+        <location filename="../Modan2.py" line="275"/>
         <source>Modan2</source>
         <translation>모단2</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="319"/>
+        <location filename="../Modan2.py" line="318"/>
         <source>New Object<byte value="x9"/>Ctrl+Shift+N</source>
         <translation>새 개체	Ctrl+Shift+N</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="327"/>
+        <location filename="../Modan2.py" line="326"/>
         <source>Import<byte value="x9"/>Ctrl+I</source>
         <translation>불러오기	Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="330"/>
+        <location filename="../Modan2.py" line="329"/>
         <source>Export<byte value="x9"/>Ctrl+E</source>
         <translation>내보내기	Ctrl+E</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="337"/>
+        <location filename="../Modan2.py" line="336"/>
         <source>Analyze<byte value="x9"/>Ctrl+G</source>
         <translation>분석	Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="340"/>
+        <location filename="../Modan2.py" line="339"/>
         <source>Preferences</source>
         <translation>설정</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="342"/>
+        <location filename="../Modan2.py" line="341"/>
         <source>Exit<byte value="x9"/>Ctrl+W</source>
         <translation>나가기	Ctrl+W</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="345"/>
+        <location filename="../Modan2.py" line="344"/>
         <source>About<byte value="x9"/>F1</source>
         <translation>도움말	F1</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="792"/>
+        <location filename="../Modan2.py" line="791"/>
         <source>File</source>
         <translation>파일</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="793"/>
+        <location filename="../Modan2.py" line="792"/>
         <source>Edit</source>
         <translation>편집</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="794"/>
+        <location filename="../Modan2.py" line="793"/>
         <source>Data</source>
         <translation>데이터</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="795"/>
+        <location filename="../Modan2.py" line="794"/>
         <source>Help</source>
         <translation>도움말</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2038"/>
+        <location filename="../Modan2.py" line="2071"/>
         <source>Warning</source>
         <translation>경고</translation>
     </message>
@@ -1057,117 +1110,117 @@ If you keep them, they are imported as real coordinates.</source>
         <translation type="obsolete">주성분분석에 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1021"/>
+        <location filename="../Modan2.py" line="1015"/>
         <source>Save Changes</source>
         <translation>변경사항 저장</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1022"/>
+        <location filename="../Modan2.py" line="1016"/>
         <source>Edit Object</source>
         <translation>개체 편집</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1023"/>
+        <location filename="../Modan2.py" line="1017"/>
         <source>Add Object</source>
         <translation>개체 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1246"/>
+        <location filename="../Modan2.py" line="1240"/>
         <source>Add Variable</source>
         <translation>변수 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1154"/>
+        <location filename="../Modan2.py" line="1148"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1156"/>
+        <location filename="../Modan2.py" line="1150"/>
         <source>Analysis Details</source>
         <translation>분석 세부사항</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1211"/>
+        <location filename="../Modan2.py" line="1205"/>
         <source>Data Exploration</source>
         <translation>데이터 탐색</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1246"/>
+        <location filename="../Modan2.py" line="1240"/>
         <source>Enter new variable name</source>
         <translation>새 변수 이름을 입력하세요</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1268"/>
+        <location filename="../Modan2.py" line="1262"/>
         <source>Are you sure to delete the selected object?</source>
         <translation>선택한 개체들을 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1296"/>
+        <location filename="../Modan2.py" line="1290"/>
         <source>Add child dataset</source>
         <translation>하위 데이터셋 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1298"/>
+        <location filename="../Modan2.py" line="1292"/>
         <source>Add object</source>
         <translation>개체 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1300"/>
+        <location filename="../Modan2.py" line="1294"/>
         <source>Add analysis</source>
         <translation>새 분석</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1302"/>
+        <location filename="../Modan2.py" line="1296"/>
         <source>Explore data</source>
         <translation>데이터 탐색</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1304"/>
+        <location filename="../Modan2.py" line="1298"/>
         <source>Delete analysis</source>
         <translation>분석결과 삭제</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1306"/>
+        <location filename="../Modan2.py" line="1300"/>
         <source>Reload</source>
         <translation>새로고침</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1331"/>
+        <location filename="../Modan2.py" line="1326"/>
         <source>Are you sure to delete the selected analysis?</source>
         <translation>선택한 분석결과를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1798"/>
+        <location filename="../Modan2.py" line="1806"/>
         <source>Dimension mismatch</source>
         <translation>차원 불일치</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1907"/>
+        <location filename="../Modan2.py" line="1916"/>
         <source>Importing 3d model files...</source>
         <translation>3D 모델 파일 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1909"/>
+        <location filename="../Modan2.py" line="1918"/>
         <source>Importing image files...</source>
         <translation>이미지 파일 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1933"/>
+        <location filename="../Modan2.py" line="1942"/>
         <source>Dimension mismatch.</source>
         <translation>차원 불일치</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1941"/>
+        <location filename="../Modan2.py" line="1950"/>
         <source>Cannot process directory...</source>
         <translation>디렉토리에서 데이터를 불러올 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1944"/>
+        <location filename="../Modan2.py" line="1953"/>
         <source>Nothing to import.</source>
         <translation>불러올 데이터가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2038"/>
+        <location filename="../Modan2.py" line="2071"/>
         <source>Data has been changed. Do you want to save?</source>
         <translation>데이터가 수정되었습니다. 저장하시겠습니까?</translation>
     </message>
@@ -1192,7 +1245,7 @@ If you keep them, they are imported as real coordinates.</source>
         <translation type="obsolete">디렉토리 열기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="853"/>
+        <location filename="../Modan2.py" line="852"/>
         <source>About</source>
         <translation>정보</translation>
     </message>
@@ -1207,57 +1260,57 @@ If you keep them, they are imported as real coordinates.</source>
         <translation type="obsolete">디렉토리</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="295"/>
+        <location filename="../Modan2.py" line="294"/>
         <source>Main Toolbar</source>
         <translation>메인 툴바</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="301"/>
+        <location filename="../Modan2.py" line="300"/>
         <source>Cell selection</source>
         <translation>셀 선택</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="305"/>
+        <location filename="../Modan2.py" line="304"/>
         <source>Row selection</source>
         <translation>행 선택</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="308"/>
+        <location filename="../Modan2.py" line="307"/>
         <source>Add variable</source>
         <translation>변수 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="310"/>
+        <location filename="../Modan2.py" line="309"/>
         <source>Save changes<byte value="x9"/>Ctrl+S</source>
         <translation>변경사항 저장	Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="322"/>
+        <location filename="../Modan2.py" line="321"/>
         <source>Edit Object<byte value="x9"/>Ctrl+Shift+O</source>
         <translation>개체 편집	Ctrl+Shift+O</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="983"/>
+        <location filename="../Modan2.py" line="977"/>
         <source>Object Viewer</source>
         <translation>개체 보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="348"/>
+        <location filename="../Modan2.py" line="347"/>
         <source>Preview</source>
         <translation>미리보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="353"/>
+        <location filename="../Modan2.py" line="352"/>
         <source>Toggle object preview overlay (Ctrl+P)</source>
         <translation>개체 미리보기 오버레이 켜기/끄기 (Ctrl+P)</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="393"/>
+        <location filename="../Modan2.py" line="392"/>
         <source>View</source>
         <translation>보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1142"/>
+        <location filename="../Modan2.py" line="1136"/>
         <source>No dataset or analysis selected</source>
         <translation>데이터셋 또는 분석이 선택되지 않았습니다</translation>
     </message>
@@ -1286,52 +1339,52 @@ Continuing without it will start an empty library in that location.</source>
         <translation type="obsolete">기본 위치 사용</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="881"/>
+        <location filename="../Modan2.py" line="880"/>
         <source>Checking for updates...</source>
         <translation>업데이트 확인 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="885"/>
+        <location filename="../Modan2.py" line="884"/>
         <source>Download installer</source>
         <translation>설치 파일 내려받기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="885"/>
+        <location filename="../Modan2.py" line="884"/>
         <source>Download page</source>
         <translation>내려받기 페이지</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="886"/>
+        <location filename="../Modan2.py" line="885"/>
         <source>A new version is available: v{}</source>
         <translation>새 버전이 있습니다: v{}</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="886"/>
+        <location filename="../Modan2.py" line="885"/>
         <source>Release notes</source>
         <translation>변경 내역</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="892"/>
+        <location filename="../Modan2.py" line="891"/>
         <source>You have the latest version.</source>
         <translation>최신 버전을 사용 중입니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="893"/>
+        <location filename="../Modan2.py" line="892"/>
         <source>Could not check for updates.</source>
         <translation>업데이트를 확인할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="893"/>
+        <location filename="../Modan2.py" line="892"/>
         <source>See all releases</source>
         <translation>전체 릴리스 보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="333"/>
+        <location filename="../Modan2.py" line="332"/>
         <source>Back Up Library...</source>
         <translation>라이브러리 백업...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="335"/>
+        <location filename="../Modan2.py" line="334"/>
         <source>Restore from Backup...</source>
         <translation>백업에서 복원...</translation>
     </message>
@@ -1466,7 +1519,7 @@ Continue?</source>
         <translation>데이터셋 {}개를 복원했습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1211"/>
+        <location filename="../Modan2.py" line="1205"/>
         <source>This analysis has no CVA results. Choose the PCA tab to explore it.</source>
         <translation>이 분석에는 CVA 결과가 없습니다. PCA 탭을 선택해 살펴보십시오.</translation>
     </message>
@@ -1612,294 +1665,362 @@ Continue?</source>
     </message>
 </context>
 <context>
+    <name>NewCurveDialog</name>
+    <message>
+        <location filename="../dialogs/new_curve_dialog.py" line="36"/>
+        <source>Semi-landmarks</source>
+        <translation>준랜드마크</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/new_curve_dialog.py" line="38"/>
+        <source>Number of semi-landmarks on this curve:</source>
+        <translation>이 곡선의 준랜드마크 수:</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/new_curve_dialog.py" line="43"/>
+        <source>Fit curve</source>
+        <translation>곡선 적합</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/new_curve_dialog.py" line="44"/>
+        <source>Fit a polynomial curve to the trace and place the semi-landmarks on it. The fitted curve keeps the trace&apos;s end points.</source>
+        <translation>추적한 선에 다항식 곡선을 적합하고 그 곡선 위에 준랜드마크를 배치합니다. 적합한 곡선은 추적한 선의 양 끝점을 지납니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/new_curve_dialog.py" line="50"/>
+        <source>Degree:</source>
+        <translation>차수:</translation>
+    </message>
+</context>
+<context>
     <name>ObjectDialog</name>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="70"/>
+        <location filename="../dialogs/object_dialog.py" line="84"/>
         <source>Modan2 - Object Information</source>
         <translation>모단2 - 개체 정보</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="309"/>
+        <location filename="../dialogs/object_dialog.py" line="350"/>
         <source>Add</source>
         <translation>추가</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="183"/>
+        <location filename="../dialogs/object_dialog.py" line="195"/>
         <source>Dataset Name</source>
         <translation>데이터셋 이름</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="184"/>
+        <location filename="../dialogs/object_dialog.py" line="196"/>
         <source>Object Name</source>
         <translation>개체 이름</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="185"/>
+        <location filename="../dialogs/object_dialog.py" line="197"/>
         <source>Sequence</source>
         <translation>순서</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="186"/>
+        <location filename="../dialogs/object_dialog.py" line="198"/>
         <source>Description</source>
         <translation>설명</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="187"/>
+        <location filename="../dialogs/object_dialog.py" line="199"/>
         <source>Landmarks</source>
         <translation>랜드마크</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="407"/>
+        <location filename="../dialogs/object_dialog.py" line="448"/>
         <source>Index</source>
         <translation>인덱스</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="418"/>
+        <location filename="../dialogs/object_dialog.py" line="456"/>
         <source>Wireframe</source>
         <translation>와이어프레임</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="421"/>
+        <location filename="../dialogs/object_dialog.py" line="459"/>
         <source>Polygon</source>
         <translation>다각형</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="435"/>
+        <location filename="../dialogs/object_dialog.py" line="473"/>
         <source>Baseline</source>
         <translation>베이스라인</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="439"/>
+        <location filename="../dialogs/object_dialog.py" line="477"/>
         <source>Rotate</source>
         <translation>회전</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="442"/>
+        <location filename="../dialogs/object_dialog.py" line="480"/>
         <source>3D Model</source>
         <translation>3D 모델</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="1111"/>
+        <location filename="../dialogs/object_dialog.py" line="1230"/>
         <source>Load Image</source>
         <translation>이미지 열기</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="486"/>
+        <location filename="../dialogs/object_dialog.py" line="524"/>
         <source>Previous</source>
         <translation>이전</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="489"/>
+        <location filename="../dialogs/object_dialog.py" line="527"/>
         <source>Next</source>
         <translation>다음</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="493"/>
+        <location filename="../dialogs/object_dialog.py" line="535"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="496"/>
+        <location filename="../dialogs/object_dialog.py" line="538"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="499"/>
+        <location filename="../dialogs/object_dialog.py" line="541"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="551"/>
+        <location filename="../dialogs/object_dialog.py" line="595"/>
         <source>Open File</source>
         <translation>파일 열기</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="1087"/>
+        <location filename="../dialogs/object_dialog.py" line="1213"/>
         <source>Load 3D Model</source>
         <translation>3D 모델 불러오기</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="1759"/>
+        <location filename="../dialogs/object_dialog.py" line="1991"/>
         <source>Are you sure to delete this object?</source>
         <translation>이 개체를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="595"/>
+        <location filename="../dialogs/object_dialog.py" line="672"/>
         <source>Add Missing</source>
         <translation>결측 추가</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="311"/>
+        <location filename="../dialogs/object_dialog.py" line="352"/>
         <source>Update</source>
         <translation>수정</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="424"/>
+        <location filename="../dialogs/object_dialog.py" line="462"/>
         <source>Show Estimated</source>
         <translation>추정값 보기</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="478"/>
+        <location filename="../dialogs/object_dialog.py" line="516"/>
         <source>Show Original</source>
         <translation>원본 보기</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="592"/>
+        <location filename="../dialogs/object_dialog.py" line="669"/>
         <source>Insert Missing</source>
         <translation>결측 삽입</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="593"/>
+        <location filename="../dialogs/object_dialog.py" line="670"/>
         <source>Insert a missing landmark before the selected row</source>
         <translation>선택한 행 앞에 결측 랜드마크를 삽입합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="596"/>
+        <location filename="../dialogs/object_dialog.py" line="673"/>
         <source>Append a missing landmark (select a row to insert instead)</source>
         <translation>결측 랜드마크를 마지막에 추가합니다 (행을 선택하면 그 앞에 삽입)</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="1674"/>
+        <location filename="../dialogs/object_dialog.py" line="1901"/>
         <source>&apos;{}&apos; is not a number. Enter a number or {}.</source>
         <translation>'{}'은(는) 숫자가 아닙니다. 숫자 또는 {}을(를) 입력하세요.</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="409"/>
+        <location filename="../dialogs/object_dialog.py" line="450"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="146"/>
+        <location filename="../dialogs/object_dialog.py" line="157"/>
         <source>N</source>
         <translation>N</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="146"/>
+        <location filename="../dialogs/object_dialog.py" line="157"/>
         <source>Traced</source>
         <translation>추적됨</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="188"/>
+        <location filename="../dialogs/object_dialog.py" line="200"/>
         <source>Curves</source>
         <translation>곡선</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="448"/>
+        <location filename="../dialogs/object_dialog.py" line="486"/>
         <source>Curve</source>
         <translation>곡선</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="356"/>
+        <location filename="../dialogs/object_dialog.py" line="397"/>
         <source>Trace a curve (semi-landmarks)</source>
         <translation>곡선 추적 (준랜드마크)</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="405"/>
+        <location filename="../dialogs/object_dialog.py" line="446"/>
         <source>Show</source>
         <translation>표시</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="415"/>
+        <location filename="../dialogs/object_dialog.py" line="303"/>
         <source>Landmark Names</source>
         <translation>랜드마크 이름</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="431"/>
+        <location filename="../dialogs/object_dialog.py" line="469"/>
         <source>Show Expected</source>
         <translation>예상 위치 보기</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="451"/>
+        <location filename="../dialogs/object_dialog.py" line="489"/>
         <source>Semi-LM</source>
         <translation>준랜드마크</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="457"/>
+        <location filename="../dialogs/object_dialog.py" line="495"/>
         <source>Snap to curve</source>
         <translation>가장자리에 맞춤</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="458"/>
+        <location filename="../dialogs/object_dialog.py" line="496"/>
         <source>Snap curve tracing to image edges (live-wire)</source>
         <translation>곡선 추적을 이미지 가장자리에 맞춥니다 (라이브와이어)</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="465"/>
+        <location filename="../dialogs/object_dialog.py" line="503"/>
         <source>Smooth curve</source>
         <translation>곡선 다듬기</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="466"/>
+        <location filename="../dialogs/object_dialog.py" line="504"/>
         <source>Smooth the traced curve (keeps the clicked anchors)</source>
         <translation>추적한 곡선을 매끄럽게 다듬습니다 (클릭한 기준점은 유지)</translation>
     </message>
     <message>
         <location filename="../dialogs/object_dialog.py" line="1267"/>
         <source>Semi-landmarks</source>
-        <translation>준랜드마크</translation>
+        <translation type="obsolete">준랜드마크</translation>
     </message>
     <message>
         <location filename="../dialogs/object_dialog.py" line="1267"/>
         <source>Number of semi-landmarks on this curve:</source>
-        <translation>이 곡선의 준랜드마크 수:</translation>
+        <translation type="obsolete">이 곡선의 준랜드마크 수:</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="1358"/>
+        <location filename="../dialogs/object_dialog.py" line="1580"/>
         <source>Delete Curve (all specimens)</source>
         <translation>곡선 삭제 (모든 개체)</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="1905"/>
+        <location filename="../dialogs/object_dialog.py" line="2155"/>
         <source>Unsaved changes</source>
         <translation>저장하지 않은 변경 사항</translation>
     </message>
     <message>
-        <location filename="../dialogs/object_dialog.py" line="1905"/>
+        <location filename="../dialogs/object_dialog.py" line="2155"/>
         <source>You have unsaved changes. Save them before closing?</source>
         <translation>저장하지 않은 변경 사항이 있습니다. 닫기 전에 저장하시겠습니까?</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/object_dialog.py" line="157"/>
+        <source>Fit</source>
+        <translation>적합</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/object_dialog.py" line="1443"/>
+        <source>None</source>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/object_dialog.py" line="1449"/>
+        <source>Poly {}</source>
+        <translation>다항 {}차</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/object_dialog.py" line="1451"/>
+        <source>Space this curve&apos;s semi-landmarks along a polynomial fitted to the trace. Applies to every object in the dataset.</source>
+        <translation type="obsolete">이 곡선의 준랜드마크를 추적한 선에 적합한 다항식 곡선을 따라 배치합니다. 데이터셋의 모든 개체에 적용됩니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/object_dialog.py" line="1452"/>
+        <source>Space this curve&apos;s semi-landmarks along a polynomial fitted to the trace. Applies to every object in the dataset. Right-click the curve and choose Fit Curve to see its equation.</source>
+        <translation>이 곡선의 준랜드마크를 추적한 선에 적합한 다항식 곡선을 따라 배치합니다. 데이터셋의 모든 개체에 적용됩니다. 곡선을 오른쪽 클릭해 곡선 적합을 고르면 식을 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/object_dialog.py" line="1501"/>
+        <source>Curve {}</source>
+        <translation>곡선 {}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/object_dialog.py" line="1578"/>
+        <source>Fit Curve...</source>
+        <translation>곡선 적합...</translation>
     </message>
 </context>
 <context>
     <name>ObjectViewer2D</name>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="384"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="383"/>
         <source>Click on image to add landmark</source>
         <translation>클릭하여 랜드마크를 추가하세요</translation>
     </message>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="387"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="386"/>
         <source>Click on landmark to move</source>
         <translation>랜드마크를 클릭하여 이동할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="390"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="389"/>
         <source>Move landmark</source>
         <translation>랜드마크 이동</translation>
     </message>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="393"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="392"/>
         <source>Click on image to calibrate</source>
         <translation>이미지를 클릭하여 캘리브레이션을 진행합니다.</translation>
     </message>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="405"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="404"/>
         <source>Snap on: click along the edge; Enter/double-click to accept, Esc/right-click to cancel</source>
         <translation>가장자리 맞춤 켜짐: 가장자리를 따라 클릭하십시오. Enter/더블클릭으로 확정, Esc/오른쪽 클릭으로 취소</translation>
     </message>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="406"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="405"/>
         <source>Click to trace a curve; Enter/double-click to accept, Esc/right-click to cancel</source>
         <translation>클릭하여 곡선을 추적하십시오. Enter/더블클릭으로 확정, Esc/오른쪽 클릭으로 취소</translation>
     </message>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="697"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="700"/>
         <source>Delete Point</source>
         <translation>점 삭제</translation>
     </message>
     <message>
-        <location filename="../components/viewers/object_viewer_2d.py" line="698"/>
+        <location filename="../components/viewers/object_viewer_2d.py" line="701"/>
         <source>Delete Curve</source>
         <translation>곡선 삭제</translation>
+    </message>
+    <message>
+        <location filename="../components/viewers/object_viewer_2d.py" line="698"/>
+        <source>Fit Curve...</source>
+        <translation>곡선 적합...</translation>
     </message>
 </context>
 <context>

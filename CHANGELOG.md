@@ -10,6 +10,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Fit curve: semi-landmarks along a fitted polynomial.** When a new curve
+  asks for its number of semi-landmarks, it now also offers **Fit curve** with a
+  **Degree** (1–10, default 3). A fitted curve's semi-landmarks are spaced along
+  a polynomial fitted to the trace rather than along the trace itself, which
+  evens out a wobbly or jagged trace; the fitted curve passes through both ends
+  of the trace and is drawn as a dashed line. The fit can be changed or turned
+  off at any time in the new **Fit** column of the object dialog's curve table.
+  Like the point count, it applies to that curve on every object in the dataset,
+  and analyses use it. The trace itself is stored unchanged.
+- **Fit Curve...: try degrees and see the equation.** Right-click a curve, in
+  the image or in the curve table, and choose **Fit Curve...**. Changing the
+  degree redraws the curve at once (OK keeps it, Cancel puts back the previous
+  fit), and the dialog shows the fitted curve's equation, x(t) and y(t) as
+  polynomials in t running from 0 at the start of the trace to 1 at its end,
+  with a coefficient table that **Copy** puts on the clipboard.
+
 
 ## [0.2.1] - 2026-12-21
 

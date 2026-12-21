@@ -371,6 +371,9 @@ class DatasetDialog(BaseDialog):
         for row, curve in enumerate(config):
             id_item = QTableWidgetItem(str(curve.get("id", "")))
             id_item.setFlags(id_item.flags() & ~Qt.ItemIsEditable)
+            # The curve's polynomial fit is not shown here (it is set in the
+            # object dialog); it rides on the row so rebuilding keeps it.
+            id_item.setData(Qt.UserRole, mu.curve_fit_degree(curve))
             self.curveTable.setItem(row, 0, id_item)
             self.curveTable.setItem(row, 1, QTableWidgetItem(curve.get("name", "")))
             self.curveTable.setItem(row, 2, QTableWidgetItem(curve.get("desc", "")))
@@ -396,21 +399,25 @@ class DatasetDialog(BaseDialog):
         """Rebuild the curve config from the fixed count and the curve table.
 
         Each table row is one curve; ids renumber positionally while the edited
-        name and count travel with it. Counts are clamped to a minimum of 2.
+        name and count travel with it, and so does the fit the row was loaded
+        with. Counts are clamped to a minimum of 2.
         """
         fixed_count = self._int(self.edtFixedCount.text(), 0)
         curves = []
         for row in range(self.curveTable.rowCount()):
+            id_item = self.curveTable.item(row, 0)
             name_item = self.curveTable.item(row, 1)
             desc_item = self.curveTable.item(row, 2)
             n_item = self.curveTable.item(row, 3)
-            curves.append(
-                {
-                    "n": max(2, self._int(n_item.text() if n_item else "", 2)),
-                    "name": name_item.text().strip() if name_item else "",
-                    "desc": desc_item.text().strip() if desc_item else "",
-                }
-            )
+            entry = {
+                "n": max(2, self._int(n_item.text() if n_item else "", 2)),
+                "name": name_item.text().strip() if name_item else "",
+                "desc": desc_item.text().strip() if desc_item else "",
+            }
+            fit_degree = id_item.data(Qt.UserRole) if id_item else None
+            if isinstance(fit_degree, int) and fit_degree >= 1:
+                entry["fit"] = mu.polynomial_fit(fit_degree)
+            curves.append(entry)
         return mu.build_curve_config(fixed_count, curves)
 
     def _landmark_names_from_table(self):

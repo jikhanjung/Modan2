@@ -283,6 +283,11 @@ landmark to another to connect them; right-click an edge to delete it),
 curve). Only one is active at a time. An image that has not been calibrated
 yet opens in **Calibration** mode first.
 
+Changes are stored when you click **Save**. Closing the dialog any other way —
+**Cancel**, **Esc**, the window's close button or ``Ctrl+W`` — first asks
+whether to save them, if anything has changed. A new object is stored only when
+it is saved, so closing it without saving leaves nothing behind.
+
 Placing Landmarks (2D)
 ~~~~~~~~~~~~~~~~~~~~~~
 

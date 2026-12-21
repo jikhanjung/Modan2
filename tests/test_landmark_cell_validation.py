@@ -20,6 +20,9 @@ class _Dataset:
     def __init__(self, dimension=2):
         self.dimension = dimension
 
+    def get_landmark_names(self):
+        return []
+
 
 class _View:
     def __init__(self):

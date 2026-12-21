@@ -799,11 +799,11 @@ msgstr "각 랜드마크에 이름/약어와 설명을 **데이터셋** 수준�
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:350
 msgid ""
-"In the Object Dialog, click **\"Landmark Names\"** (or use the **Landmark "
-"Names** table on the dataset dialog's **Landmarks** tab)"
+"In the Object Dialog, click the **(i)** button next to **Landmarks** (or "
+"use the **Landmark Names** table on the dataset dialog's **Landmarks** tab)"
 msgstr ""
-"객체 대화상자에서 **\"랜드마크 이름\"**\\ (Landmark Names)을 클릭합니다(또는 데이터셋 대화상자 **랜드마크**\\ "
-"(Landmarks) 탭의 **랜드마크 이름** 표를 사용합니다)"
+"객체 대화상자에서 **랜드마크**\\ (Landmarks) 옆의 **(i)** 버튼을 클릭합니다(또는 데이터셋 대화상자 "
+"**랜드마크**\\ (Landmarks) 탭의 **랜드마크 이름** 표를 사용합니다)"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:352
 msgid ""
@@ -822,6 +822,17 @@ msgid ""
 msgstr ""
 "디지타이징 중에는 **표시**\\ (Show) 체크박스와 **인덱스**\\ (Index) / **이름**\\ (Name) 라디오 버튼으로 "
 "레이블 모드를 바꿀 수 있습니다. **이름** 을 선택하면 번호 대신 랜드마크 이름이 표시되고, 설명은 툴팁으로 나타납니다."
+
+#: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:383
+msgid ""
+"In the Object Dialog's landmark table, the drop-down under **Landmarks** "
+"chooses whether the rows are labelled by **Index** or by **Name** (a "
+"landmark without a name keeps its index). Hovering over a row shows that "
+"landmark's name and description."
+msgstr ""
+"객체 대화상자의 랜드마크 표에서는 **랜드마크**\\ (Landmarks) 아래의 드롭다운으로 각 행을 **인덱스**\\ "
+"(Index)로 표시할지 **이름**\\ (Name)으로 표시할지 고를 수 있습니다(이름이 없는 랜드마크는 인덱스로 "
+"표시됩니다). 행 위에 마우스를 올리면 그 랜드마크의 이름과 설명이 툴팁으로 나타납니다."
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:362
 msgid "Semi-landmark Curves"

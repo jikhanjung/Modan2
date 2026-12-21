@@ -584,6 +584,17 @@ msgstr ""
 "**Calibration**\\ (이미지 축척 설정), **곡선**\\ (Curve, 준랜드마크 곡선 추적). 한 번에 하나만 "
 "활성화됩니다. 아직 보정하지 않은 이미지는 먼저 **Calibration** 모드로 열립니다."
 
+#: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:286
+msgid ""
+"Changes are stored when you click **Save**. Closing the dialog any other "
+"way — **Cancel**, **Esc**, the window's close button or ``Ctrl+W`` — first "
+"asks whether to save them, if anything has changed. A new object is stored "
+"only when it is saved, so closing it without saving leaves nothing behind."
+msgstr ""
+"변경 내용은 **저장**\\ (Save)을 클릭해야 저장됩니다. 그 밖의 방법 — **취소**\\ (Cancel), "
+"**Esc**, 창의 닫기 버튼, ``Ctrl+W`` — 으로 대화상자를 닫으면, 바뀐 내용이 있을 때 먼저 저장할지 "
+"묻습니다. 새 객체는 저장해야 만들어지므로, 저장하지 않고 닫으면 아무것도 남지 않습니다."
+
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:263
 msgid "Placing Landmarks (2D)"
 msgstr "랜드마크 배치 (2D)"

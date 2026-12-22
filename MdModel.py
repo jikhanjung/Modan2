@@ -225,6 +225,26 @@ def find_unfittable_objects(objects, dimension):
     return unfittable
 
 
+# Data revision: a process-wide counter that moves whenever a dataset or an
+# object is saved or deleted. A diagnostic records the revision it was made at
+# (MdDiagnostics), so a reader can tell that the data has changed since and the
+# diagnostic no longer describes it. Counted here, in the models' own save and
+# delete, because the dialogs and viewers save directly rather than through the
+# controller; a counter kept in the controller would miss those edits. It is
+# deliberately conservative: a save that changes nothing still counts.
+_data_revision = 0
+
+
+def data_revision():
+    """The current data revision; see ``_data_revision``."""
+    return _data_revision
+
+
+def _note_data_change():
+    global _data_revision
+    _data_revision += 1
+
+
 database_path = os.path.join(mu.DEFAULT_DB_DIRECTORY, DATABASE_FILENAME)
 
 gDatabase = SqliteDatabase(database_path, pragmas={"foreign_keys": 1})
@@ -253,6 +273,20 @@ def set_database_path(path):
     return path
 
 
+class _CountsAsDataChange:
+    """Mixin: saving or deleting a row of this model moves the data revision."""
+
+    def save(self, *args, **kwargs):
+        result = super().save(*args, **kwargs)
+        _note_data_change()
+        return result
+
+    def delete_instance(self, *args, **kwargs):
+        result = super().delete_instance(*args, **kwargs)
+        _note_data_change()
+        return result
+
+
 def _is_same_file(path, other):
     """Whether both paths name one existing file."""
     try:
@@ -273,7 +307,7 @@ def _storage_base(base_path):
     return base_path if base_path else mu.get_storage_directory()
 
 
-class MdDataset(Model):
+class MdDataset(_CountsAsDataChange, Model):
     dataset_name = CharField()
     dataset_desc = CharField(null=True)
     dimension = IntegerField(default=2)
@@ -521,7 +555,7 @@ class MdDataset(Model):
         return self.get_by_id(self.id)
 
 
-class MdObject(Model):
+class MdObject(_CountsAsDataChange, Model):
     object_name = CharField()
     object_desc = CharField(null=True)
     pixels_per_mm = DoubleField(null=True)

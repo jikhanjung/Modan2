@@ -12,9 +12,31 @@ from typing import Any
 
 from PyQt5.QtCore import QObject, pyqtSignal
 
+import MdDiagnostics
 import MdModel
 import MdStatistics
 import MdUtils as mu
+
+
+def _record_diagnostic(diagnostic_id, make_values, source, dataset):
+    """Keep a structured record of a gate's refusal (MdDiagnostics), never failing.
+
+    `make_values` is called here rather than by the gate so that a fault in
+    building the record cannot change what the gate does: the user must see the
+    same warning, or get the same exception, as without it.
+    """
+    try:
+        MdDiagnostics.record(diagnostic_id, make_values(), source=source, dataset=dataset)
+    except Exception:
+        logging.getLogger(__name__).exception("Could not record diagnostic %s", diagnostic_id)
+
+
+def _discard_diagnostic(dataset):
+    """The dataset has passed every check a diagnostic could be about; forget it."""
+    try:
+        MdDiagnostics.discard_for(dataset)
+    except Exception:
+        logging.getLogger(__name__).exception("Could not discard diagnostic")
 
 
 def landmark_mismatch_message(obj, expected, found):
@@ -1163,14 +1185,29 @@ class ModanController(QObject):
 
         # Diagnose the one failure mode the user can actually act on before
         # falling back to the generic message.
+        source = MdDiagnostics.SOURCE_ANALYSIS_RUN
         mismatch = MdModel.find_landmark_count_mismatch(objects_with_landmarks)
         if mismatch is not None:
+            _record_diagnostic(
+                MdDiagnostics.LANDMARK_COUNT_MISMATCH,
+                lambda: MdDiagnostics.landmark_count_mismatch_values(objects_with_landmarks, mismatch),
+                source,
+                self.current_dataset,
+            )
             raise ValueError(landmark_mismatch_message(*mismatch))
 
         # Bail out here rather than let an unimputable None reach the analysis
         # matrix, where it surfaces as an opaque float()/NoneType error.
         unimputable = MdModel.find_unimputable_landmarks(objects_with_landmarks)
         if unimputable:
+            _record_diagnostic(
+                MdDiagnostics.UNIMPUTABLE_LANDMARKS,
+                lambda: MdDiagnostics.unimputable_landmarks_values(
+                    objects_with_landmarks, unimputable, self.current_dataset.dimension
+                ),
+                source,
+                self.current_dataset,
+            )
             raise ValueError(unimputable_landmarks_message(unimputable))
 
         ds_ops = MdDatasetOps(self.current_dataset)
@@ -1179,7 +1216,14 @@ class ModanController(QObject):
         # the semi-landmark curves the analysis will see.
         unfittable = MdModel.find_unfittable_objects(ds_ops.object_list, ds_ops.dimension)
         if unfittable:
+            _record_diagnostic(
+                MdDiagnostics.UNFITTABLE_OBJECTS,
+                lambda: MdDiagnostics.unfittable_objects_values(unfittable, ds_ops.dimension),
+                source,
+                self.current_dataset,
+            )
             raise ValueError(unfittable_objects_message(unfittable, ds_ops.dimension))
+        _discard_diagnostic(self.current_dataset)
         # Bookstein raises a ValueError with a specific reason (no baseline /
         # missing landmarks); Procrustes returns False on failure. Anything
         # unrecognized falls back to Procrustes.
@@ -1644,21 +1688,43 @@ class ModanController(QObject):
         # (the analysis dialog offers none then). This used to refuse the run
         # outright while its own message promised a PCA-only analysis.
 
+        source = MdDiagnostics.SOURCE_GENERAL_ANALYSIS
         mismatch = MdModel.find_landmark_count_mismatch(objects_with_landmarks)
         if mismatch is not None:
+            _record_diagnostic(
+                MdDiagnostics.LANDMARK_COUNT_MISMATCH,
+                lambda: MdDiagnostics.landmark_count_mismatch_values(objects_with_landmarks, mismatch),
+                source,
+                dataset,
+            )
             show_warning(None, landmark_mismatch_message(*mismatch))
             return False
 
         unimputable = MdModel.find_unimputable_landmarks(objects_with_landmarks)
         if unimputable:
+            _record_diagnostic(
+                MdDiagnostics.UNIMPUTABLE_LANDMARKS,
+                lambda: MdDiagnostics.unimputable_landmarks_values(
+                    objects_with_landmarks, unimputable, dataset.dimension
+                ),
+                source,
+                dataset,
+            )
             show_warning(None, unimputable_landmarks_message(unimputable))
             return False
 
         unfittable = MdModel.find_unfittable_objects(MdModel.MdDatasetOps(dataset).object_list, dataset.dimension)
         if unfittable:
+            _record_diagnostic(
+                MdDiagnostics.UNFITTABLE_OBJECTS,
+                lambda: MdDiagnostics.unfittable_objects_values(unfittable, dataset.dimension),
+                source,
+                dataset,
+            )
             show_warning(None, unfittable_objects_message(unfittable, dataset.dimension))
             return False
 
+        _discard_diagnostic(dataset)
         return True
 
     def is_processing(self) -> bool:

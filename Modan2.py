@@ -417,6 +417,8 @@ class ModanMainWindow(QMainWindow):
         self.read_settings()
         self.initUI()
 
+        self._tree_drag_cursor_set = False
+        self.setAcceptDrops(True)
         self.selected_dataset = None
         self.selected_object = None
         # Only ever assigned when something is picked in the tree, so anything
@@ -1848,24 +1850,94 @@ class ModanMainWindow(QMainWindow):
         self.treeView.setDragEnabled(True)
         self.treeView.setAcceptDrops(True)
         self.treeView.setDropIndicatorShown(True)
-        self.treeView.dropEvent = self.dropEvent
+        self.treeView.dropEvent = self.treeView_drop_event
         self.treeView.dragEnterEvent = self.treeView_drag_enter_event
         self.treeView.dragLeaveEvent = self.treeView_drag_leave_event
         self.treeView.dragMoveEvent = self.treeView_drag_move_event
 
-    # def treeView_drag_enter_event(self, event):
-    #    event.accept()
+    def _dropped_packages(self, event):
+        """The ZIP files being dropped from outside Modan2, if there is nothing else.
+
+        This runs while the user is still dragging, so it goes by the names. What is
+        in the files is checked when they are imported.
+        """
+        if event.source() is not None or QApplication.activeModalWidget() is not None:
+            return []
+        paths = mu.dropped_file_paths(event.mimeData())
+        return paths if all(path.lower().endswith(".zip") for path in paths) else []
+
+    def dragEnterEvent(self, event):
+        """Take a dataset exported as JSON+ZIP anywhere in the window.
+
+        Qt asks the widget under the pointer first, then those it is in. This is for
+        all that do not take files themselves; the tree and the table do.
+        """
+        if self._dropped_packages(event):
+            mu.accept_dropped_files(event)
+        else:
+            event.ignore()
+
+    def dropEvent(self, event):
+        packages = self._dropped_packages(event)
+        if packages:
+            mu.accept_dropped_files(event)
+            self._import_after_drop(packages)
+
+    def _import_after_drop(self, file_paths):
+        """Import dropped files once the drop itself is over.
+
+        The file manager waits for the drop to be handled. With the import dialog
+        opened from there, it would hang until the dialog is closed.
+        """
+        QTimer.singleShot(0, lambda: self.import_dropped_files(file_paths))
+
+    @guard_slot("Failed to import dropped file")
+    def import_dropped_files(self, file_paths):
+        """Open the import dialog for each file in turn."""
+        for file_path in file_paths:
+            if file_path.lower().endswith(".zip") and not mu.is_dataset_package(file_path):
+                QMessageBox.warning(
+                    self,
+                    self.tr("Warning"),
+                    self.tr("{} is not a dataset exported as JSON+ZIP.").format(Path(file_path).name),
+                )
+                continue
+            dataset = self.selected_dataset
+            self.import_dialog = ImportDatasetDialog(self)
+            self.import_dialog.setModal(True)
+            self.import_dialog.setWindowModality(Qt.ApplicationModal)
+            self.import_dialog.open_file2(file_path)
+            self.import_dialog.exec_()
+            self.import_dialog.deleteLater()
+            self.reload_dataset_tree(dataset)
+
+    def _set_tree_drag_cursor(self, shape):
+        """Show ``shape`` while something is dragged over the tree; None ends that."""
+        if self._tree_drag_cursor_set:
+            QApplication.restoreOverrideCursor()
+        self._tree_drag_cursor_set = shape is not None
+        if shape is not None:
+            QApplication.setOverrideCursor(shape)
+
     def treeView_drag_enter_event(self, event):
+        if event.source() is None:
+            # Files: the application they come from shows the cursor.
+            mu.accept_dropped_files(event)
+            return
         event.accept()
         if QApplication.keyboardModifiers() & Qt.ControlModifier:
-            QApplication.setOverrideCursor(Qt.DragCopyCursor)
+            self._set_tree_drag_cursor(Qt.DragCopyCursor)
         else:
-            QApplication.setOverrideCursor(Qt.DragMoveCursor)
+            self._set_tree_drag_cursor(Qt.DragMoveCursor)
 
     def treeView_drag_leave_event(self, event):
+        self._set_tree_drag_cursor(None)
         event.accept()
 
     def treeView_drag_move_event(self, event):
+        if event.source() is None:
+            mu.accept_dropped_files(event)
+            return
         event.accept()
         target_index = self.treeView.indexAt(event.pos())
         target_item = self.dataset_model.itemFromIndex(target_index)
@@ -1887,7 +1959,8 @@ class ModanMainWindow(QMainWindow):
             QApplication.setOverrideCursor(Qt.ClosedHandCursor)
 
     @guard_slot("Failed to import dropped item")
-    def dropEvent(self, event):
+    def treeView_drop_event(self, event):
+        self._set_tree_drag_cursor(None)
         if event.source() == self.treeView:
             target_index = self.treeView.indexAt(event.pos())
             target_item = self.dataset_model.itemFromIndex(target_index)
@@ -1956,17 +2029,9 @@ class ModanMainWindow(QMainWindow):
                 self.load_dataset()
                 self.reset_tableView()
                 self.select_dataset(source_dataset)
-        elif event.mimeData().hasUrls():
-            file_path = event.mimeData().text()
-            file_path = mu.process_dropped_file_name(file_path)
-            dataset = self.selected_dataset
-            self.import_dialog = ImportDatasetDialog(self)
-            self.import_dialog.setModal(True)
-            self.import_dialog.setWindowModality(Qt.ApplicationModal)
-            self.import_dialog.open_file2(file_path)
-            self.import_dialog.exec_()
-            self.import_dialog.deleteLater()
-            self.reload_dataset_tree(dataset)
+        elif event.mimeData().hasUrls() and QApplication.activeModalWidget() is None:
+            mu.accept_dropped_files(event)
+            self._import_after_drop(mu.dropped_file_paths(event.mimeData()))
 
     def get_selected_object_list(self):
         selected_indexes = self.tableView.selectionModel().selectedIndexes()
@@ -2041,12 +2106,16 @@ class ModanMainWindow(QMainWindow):
     @guard_slot("Failed to import dropped file")
     def tableView_drop_event(self, event):
         logger.debug(f"tableview drop event: {event.mimeData().text()}")
+        packages = self._dropped_packages(event)
+        if packages:
+            mu.accept_dropped_files(event)
+            self._import_after_drop(packages)
+            return
+
         if self.selected_dataset is None:
             return
 
-        if event.mimeData().text() == "":
-            return
-        file_name_list = event.mimeData().text().strip().split("\n")
+        file_name_list = mu.dropped_file_paths(event.mimeData())
         if len(file_name_list) == 0:
             return
 
@@ -2068,8 +2137,6 @@ class ModanMainWindow(QMainWindow):
             self.progress_dialog.pb_progress.setValue(int((current_count / float(total_count)) * 100))
             self.progress_dialog.update()
             QApplication.processEvents()
-
-            file_name = mu.process_dropped_file_name(file_name)
 
             ext = file_name.split(".")[-1].lower()
             if ext in mu.IMAGE_EXTENSION_LIST:

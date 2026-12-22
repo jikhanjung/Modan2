@@ -27,6 +27,7 @@ from PyQt5.QtWidgets import (
 )
 from scipy.spatial.distance import cdist
 
+from MdHelpers import guard_slot
 from MdModel import MdDataset, MdDatasetOps, MdObject, MdObjectOps, working_copy_size
 
 # GLUT import conditional - causes crashes on Windows builds
@@ -1209,24 +1210,29 @@ class ObjectViewer2D(QLabel):
     def reset_pose(self):
         self.calculate_resize()
 
+    def _dropped_image(self, event):
+        """The image file being dropped, if this viewer can take it.
+
+        Only the object dialog's viewer does. Elsewhere the drop is left to the
+        window.
+        """
+        if self.object_dialog is None:
+            return None
+        return mu.single_dropped_file(event.mimeData(), mu.IMAGE_EXTENSION_LIST)
+
     def dragEnterEvent(self, event):
-        if self.object_dialog is None:
-            return
-        file_name = event.mimeData().text()
-        if file_name.split(".")[-1].lower() in mu.IMAGE_EXTENSION_LIST:
-            event.acceptProposedAction()
-        else:
+        if self._dropped_image(event) is None:
             event.ignore()
+        else:
+            mu.accept_dropped_files(event)
 
+    @guard_slot("Failed to load dropped image")
     def dropEvent(self, event):
-        if self.object_dialog is None:
+        file_path = self._dropped_image(event)
+        if file_path is None:
             return
-
-        file_path = event.mimeData().text()
-        file_path = mu.process_dropped_file_name(file_path)
-
-        self.set_image(file_path)
-        self.object_dialog.on_media_loaded(file_path)
+        mu.accept_dropped_files(event)
+        self.object_dialog.load_media_file(file_path)
 
     def draw_dataset(self, painter):
         ds_ops = self.ds_ops

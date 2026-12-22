@@ -209,7 +209,7 @@ Importing 3D Models
 **Method 2: Object Dialog**
 
 1. Select the dataset → **Data → New Object** (``Ctrl+Shift+N``)
-2. Click **"Load 3D Model"**
+2. Click **"Load 3D Model"** (or drop a model onto the viewer)
 3. Click **Save**
 
 **3D Model Requirements**:
@@ -281,6 +281,9 @@ landmarks.
 1. **Data → Import** (``Ctrl+I``)
 2. Click **Open File** and select the ``.zip`` package
 3. Click **"Execute Import"**
+
+Or drop the package anywhere in the main window: the Import dialog opens with it
+chosen. Several packages dropped together are offered one after another.
 
 Packages are imported inside a transaction and roll back on any error, and
 extraction is hardened against path-traversal ("Zip Slip") archives. Packages

@@ -872,9 +872,11 @@ Hidden Features
 
 * Drag a TPS, NTS, X1Y1 or Morphologika file onto the dataset tree: open the
   Import dialog with that file
+* Drag a dataset exported as JSON+ZIP anywhere into the main window: open the
+  Import dialog with that file
 * Drag images or 3D models onto the object table: one new object per file
 * Drag an image or 3D model onto the Object Dialog's viewer: attach it to that
-  object
+  object, as **Load Image** / **Load 3D Model** does
 
 Further Resources
 -----------------

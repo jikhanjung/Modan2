@@ -10,8 +10,8 @@ import os
 from unittest.mock import patch
 
 import pytest
-from PyQt5.QtCore import QMimeData, Qt, QUrl
-from PyQt5.QtGui import QColor, QImage
+from PyQt5.QtCore import QMimeData, QPointF, Qt, QUrl
+from PyQt5.QtGui import QColor, QDropEvent, QImage
 from PyQt5.QtWidgets import QMessageBox
 
 import MdModel
@@ -19,17 +19,6 @@ from dialogs.object_dialog import ObjectDialog
 from MdConstants import MODE
 
 OBJ_TEXT = "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\nf 1 2 4\nf 1 3 4\nf 2 3 4\n"
-
-
-class _DropEvent:
-    """The one thing the viewers read from a QDropEvent."""
-
-    def __init__(self, path):
-        self._mime = QMimeData()
-        self._mime.setText(QUrl.fromLocalFile(str(path)).toString())
-
-    def mimeData(self):
-        return self._mime
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +69,9 @@ def _load_with_button(dialog, path):
 
 
 def _load_by_drop(dialog, path):
-    dialog.object_view.dropEvent(_DropEvent(path))
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(path))])
+    dialog.object_view.dropEvent(QDropEvent(QPointF(5, 5), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier))
 
 
 LOADERS = pytest.mark.parametrize("load", [_load_with_button, _load_by_drop], ids=["button", "drop"])

@@ -459,8 +459,8 @@ msgid "Models are imported with automatic scaling"
 msgstr "모델은 자동 스케일링과 함께 가져오기됩니다"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:165
-msgid "Click **\"Load 3D Model\"**"
-msgstr "**\"3D 모델 불러오기\"**\\ (Load 3D Model)를 클릭하세요"
+msgid "Click **\"Load 3D Model\"** (or drop a model onto the viewer)"
+msgstr "**\"3D 모델 불러오기\"**\\ (Load 3D Model)를 클릭하세요 (또는 모델을 뷰어에 드롭)"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:169
 msgid "**3D Model Requirements**:"
@@ -576,6 +576,14 @@ msgstr ""
 "**JSON+ZIP 패키지** (``.zip``)는 Modan2 고유의 완전 백업 형식입니다. 데이터셋의 메타데이터, 랜드마크 이름, "
 "곡선 구성, 변수, 객체 설명, 그리고 선택적으로 이미지와 3D 모델 파일까지 하나로 묶습니다. 이 패키지를 가져오면 추적한 준랜드마크 곡선과 결측 "
 "랜드마크까지 포함해 데이터셋 전체가 복원됩니다."
+
+msgid ""
+"Or drop the package anywhere in the main window: the Import dialog opens "
+"with it chosen. Several packages dropped together are offered one after "
+"another."
+msgstr ""
+"또는 패키지를 메인 창 아무 곳에나 끌어다 놓으세요. 그 파일이 선택된 채로 가져오기 대화상자가 열립니다. 여러 개를 함께 놓으면 하나씩 차례로 "
+"열립니다."
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:235
 msgid "Click **Open File** and select the ``.zip`` package"

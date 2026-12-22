@@ -52,6 +52,16 @@ def ref(item):
     return f"local:{getattr(item, 'id', item)}"
 
 
+def object_id_from_ref(value):
+    """The id in a ``"local:<id>"`` reference, or ``None`` if it is not one."""
+    if not isinstance(value, str) or not value.startswith("local:"):
+        return None
+    try:
+        return int(value[len("local:") :])
+    except ValueError:
+        return None
+
+
 def _missing(obj, row, axis):
     landmarks = obj.landmark_list or []
     return row >= len(landmarks) or axis >= len(landmarks[row]) or landmarks[row][axis] is None

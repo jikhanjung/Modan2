@@ -56,6 +56,8 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
+import MdDiagnostics
+import MdDocent
 import MdUpdate
 import MdUtils as mu
 from dialogs import (
@@ -410,6 +412,14 @@ class ModanMainWindow(QMainWindow):
         self.data_menu.addAction(self.actionRestoreLibrary)
         self.help_menu = self.main_menu.addMenu(self.tr("Help"))
         self.help_menu.addAction(self.actionAbout)
+        # Offline help (AppDocent). Optional: without the package or its bundle
+        # there is no menu entry and nothing else changes (MdDocent).
+        self.docent_panel = None
+        self.actionAskQuestion = None
+        if MdDocent.available():
+            self.actionAskQuestion = QAction(self.tr("Ask a Question..."), self)
+            self.actionAskQuestion.triggered.connect(self.on_action_ask_question_triggered)
+            self.help_menu.insertAction(self.actionAbout, self.actionAskQuestion)
 
         self.m_app = QApplication.instance()
         self.m_app.toolbar_icon_size = "Small"
@@ -800,6 +810,10 @@ class ModanMainWindow(QMainWindow):
         self.edit_menu.setTitle(self.tr("Edit"))
         self.data_menu.setTitle(self.tr("Data"))
         self.help_menu.setTitle(self.tr("Help"))
+        if self.actionAskQuestion is not None:
+            self.actionAskQuestion.setText(self.tr("Ask a Question..."))
+        if self.docent_panel is not None:
+            self.docent_panel.update_language()
         self.btnSaveChanges.setText(self.tr("Save Changes"))
         self.btnEditObject.setText(self.tr("Edit Object"))
         self.btnAddObject.setText(self.tr("Add Object"))
@@ -816,12 +830,68 @@ class ModanMainWindow(QMainWindow):
 
     def closeEvent(self, event):
         self.write_settings()
+        if getattr(self, "docent_panel", None) is not None:
+            self.docent_panel.stop()
         if self.analysis_dialog is not None:
             # Already deleted (WA_DeleteOnClose / deleteLater); the Python
             # wrapper outlives the C++ widget.
             with contextlib.suppress(RuntimeError):
                 self.analysis_dialog.close()
         event.accept()
+
+    @pyqtSlot()
+    @guard_slot("Failed to open the question panel")
+    def on_action_ask_question_triggered(self):
+        """Open the offline help panel; its bundle is read the first time."""
+        if self.docent_panel is None:
+            from components.widgets.docent_panel import DocentPanel
+
+            self.docent_panel = DocentPanel(
+                self,
+                get_state=self.help_state,
+                name_of=self.help_object_name,
+                open_object=self.open_object_from_help,
+            )
+            self.addDockWidget(Qt.RightDockWidgetArea, self.docent_panel)
+        self.docent_panel.show()
+        self.docent_panel.raise_()
+        self.docent_panel.start_loading()
+
+    def help_state(self):
+        """The state the offline help answers about (AppDocent's state format v1).
+
+        The dataset is the one selected in the tree, not the controller's
+        ``current_dataset``, which does not follow the selection.
+        """
+        dataset = self.selected_dataset
+        if isinstance(dataset, int):
+            dataset = MdDataset.get_or_none(MdDataset.id == dataset)
+        language = getattr(self.m_app, "language", None) or "en"
+        return MdDiagnostics.current_state(dataset, language, actions=MdDocent.ACTIONS)
+
+    def help_object_name(self, ref):
+        """The name of the object ``ref`` points to, or None if there is none."""
+        object_id = MdDiagnostics.object_id_from_ref(ref)
+        if object_id is None:
+            return None
+        obj = MdObject.get_or_none(MdObject.id == object_id)
+        return None if obj is None else obj.object_name
+
+    def open_object_from_help(self, object_id):
+        """Open an object in the object dialog, as double-clicking its row does.
+
+        Selects its dataset and its row first, so the user sees which object it
+        is and the usual refresh after the dialog closes applies.
+        """
+        obj = MdObject.get_or_none(MdObject.id == object_id)
+        if obj is None:
+            return False
+        self.select_dataset(obj.dataset)
+        self.select_object_in_table(obj.id)
+        if self.selected_object is None or self.selected_object.id != obj.id:
+            self.selected_object = obj
+        self.on_tableView_doubleClicked()
+        return True
 
     @pyqtSlot()
     def on_action_edit_preferences_triggered(self):

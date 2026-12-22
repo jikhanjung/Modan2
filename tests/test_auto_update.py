@@ -556,7 +556,7 @@ class TestAcceptingTheUpdate:
         window.installed, window.discarded = [], []
         monkeypatch.setattr(upd, "install", lambda p, arguments=(): window.installed.append((p, arguments)))
         monkeypatch.setattr(upd, "discard", window.discarded.append)
-        monkeypatch.setattr("Modan2.MdModel.gDatabase", type("Db", (), {"close": lambda self: None})())
+        monkeypatch.setattr("Modan2.gDatabase", type("Db", (), {"close": lambda self: None})())
         return prepared
 
     def test_closes_first_and_installs_after(self, window, accept):
@@ -629,13 +629,16 @@ class TestAboutBoxButton:
         window = record_offers
         monkeypatch.setattr(upd, "install_method", lambda platform=None: upd.APPIMAGE)
 
-        def really_show(box):  # conftest makes exec_ return at once
+        def wait_for_a_button(box):
+            """conftest makes exec_ return at once; wait, but without showing
+            the box. On Windows, showing a QMessageBox crashes under the
+            "offscreen" platform CI uses: Qt asks for the native window handle
+            without checking that the platform has any."""
             loop = QEventLoop()
             box.finished.connect(loop.quit)
-            box.open()
             loop.exec_()
 
-        monkeypatch.setattr(QMessageBox, "exec_", really_show)
+        monkeypatch.setattr(QMessageBox, "exec_", wait_for_a_button)
         if answer_before_opening:
             window._update_result = ("update", _info("a.zip", b""))
 

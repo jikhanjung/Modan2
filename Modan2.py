@@ -56,7 +56,6 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-import MdModel
 import MdUpdate
 import MdUtils as mu
 from dialogs import (
@@ -74,7 +73,7 @@ from dialogs import (
 from MdConstants import ICONS as ICON_CONSTANTS
 from MdConstants import MODE
 from MdHelpers import guard_slot, show_error, show_warning
-from MdModel import MdAnalysis, MdDataset, MdObject, landmark_position_count
+from MdModel import MdAnalysis, MdDataset, MdObject, gDatabase, landmark_position_count
 from ModanComponents import (
     MISSING_COUNT_ROLE,
     AnalysisInfoWidget,
@@ -1059,7 +1058,7 @@ class ModanMainWindow(QMainWindow):
             return
         try:
             # The new version may open the library before this process is gone.
-            MdModel.gDatabase.close()
+            gDatabase.close()
             MdUpdate.install(prepared, arguments)
         except Exception as e:
             logger.exception("Update: installation failed")

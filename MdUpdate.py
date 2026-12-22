@@ -447,6 +447,7 @@ def prepare_update(info, method, downloads_dir=None, progress=None, cancelled=No
     Raises what :func:`download` raises, having removed whatever it created.
     """
     size = int(info.get("asset_size") or 0)
+    target = None
     if method == DISK_IMAGE:
         folder = downloads_dir or tempfile.gettempdir()
         os.makedirs(folder, exist_ok=True)
@@ -473,8 +474,7 @@ def prepare_update(info, method, downloads_dir=None, progress=None, cancelled=No
         elif method == APPIMAGE:
             os.chmod(path, os.stat(target).st_mode | 0o100)
             _require_it_starts(path, work_dir, cancelled)
-            return PreparedUpdate(method, path, work_dir, target)
-        return PreparedUpdate(method, path, work_dir)
+        return PreparedUpdate(method, path, work_dir, target)
     except BaseException:
         shutil.rmtree(work_dir, ignore_errors=True)
         raise

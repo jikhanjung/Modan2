@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   downloads the disk image and opens it. Nothing is downloaded unless you
   accept, and a download that does not match the checksum published for the
   release is not installed. **Help → About** has the same offer, and the daily
-  check can be turned off under *Updates* in Preferences.
+  check can be turned off with *Check for updates* in Preferences.
 
   This works from this version onwards: 0.2.2 and earlier have to be updated by
   hand once more.

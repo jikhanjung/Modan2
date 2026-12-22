@@ -42,9 +42,9 @@ If this copy of Modan2 cannot update itself — an AppImage in a folder you cann
 write to, for example — you are given the download page instead.
 
 To check at any time, open **Help → About** (``F1``), which also links the
-installer and the release notes. To turn the daily check off, clear **Updates**
-in **Edit → Preferences**; Modan2 then contacts GitHub only when you open the
-About box.
+installer and the release notes. To turn the daily check off, clear
+**Check for updates** in **Edit → Preferences**; Modan2 then contacts GitHub only
+when you open the About box.
 
 Which versions you are offered depends on the one you run:
 
@@ -942,7 +942,7 @@ General
 - **Language**: English or Korean, applied immediately
 - **Data folder**: where the whole library lives (**Browse...** / **Reset**); see
   :doc:`faq`
-- **Updates**: check for a new version once a day (see *Checking for Updates* above)
+- **Check for updates**: once a day, or not (see *Checking for Updates* above)
 - **Remember Geometry**: restore window size/position between sessions (Yes/No)
 - **Toolbar Icon Size**: Small / Medium / Large
 

@@ -224,8 +224,11 @@ class PreferencesDialog(BaseDialog):
 
     def _create_update_widgets(self):
         """Create the switch for the automatic update check. The check itself is
-        ``ModanMainWindow.start_automatic_update_check``."""
-        self.chkAutoUpdate = QCheckBox(self.tr("Check automatically once a day"))
+        ``ModanMainWindow.start_automatic_update_check``.
+
+        The texts are short on purpose: under a wide font a longer one is the
+        widest row of the form, and the dialog no longer fits a small screen."""
+        self.chkAutoUpdate = QCheckBox(self.tr("Once a day"))
         self.chkAutoUpdate.setChecked(True)
 
     def _create_geometry_widgets(self):
@@ -483,7 +486,7 @@ class PreferencesDialog(BaseDialog):
         self.lblBgcolorLabel = QLabel(self.tr("Background Color"))
         self.lblLang = QLabel(self.tr("Language"))
         self.lblDataFolder = QLabel(self.tr("Data folder"))
-        self.lblAutoUpdate = QLabel(self.tr("Updates"))
+        self.lblAutoUpdate = QLabel(self.tr("Check for updates"))
 
         # Add rows
         self.main_layout.addRow(self.lblGeometry, self.gbRememberGeomegry)
@@ -975,8 +978,8 @@ class PreferencesDialog(BaseDialog):
         self.btnDataFolder.setText(self.tr("Browse..."))
         self.btnResetDataFolder.setText(self.tr("Reset"))
         self.lblLang.setText(self.tr("Language"))
-        self.lblAutoUpdate.setText(self.tr("Updates"))
-        self.chkAutoUpdate.setText(self.tr("Check automatically once a day"))
+        self.lblAutoUpdate.setText(self.tr("Check for updates"))
+        self.chkAutoUpdate.setText(self.tr("Once a day"))
 
         self.rbRememberGeometryYes.setText(self.tr("Yes"))
         self.rbRememberGeometryNo.setText(self.tr("No"))

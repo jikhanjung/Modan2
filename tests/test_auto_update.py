@@ -17,7 +17,8 @@ from pathlib import Path
 
 import pytest
 from PyQt5.QtCore import QEventLoop, QTimer
-from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox
+from PyQt5.QtGui import QFont
+from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 
 import MdUpdate as upd
 
@@ -674,3 +675,24 @@ class TestPreference:
         dialog.chkAutoUpdate.setChecked(True)
         dialog.write_settings()
         assert window.stored["Update/CheckAutomatically"] is True
+
+    def test_does_not_make_the_dialog_wider_under_a_wide_font(self, qtbot, window):
+        """Windows CI has a font wide enough for a long text here to push the
+        dialog past an 800px screen; letter spacing brings that about anywhere."""
+        from dialogs import PreferencesDialog
+
+        dialog = PreferencesDialog(window)
+        qtbot.addWidget(dialog)
+        font = dialog.font()
+        font.setLetterSpacing(QFont.AbsoluteSpacing, 6)
+        dialog.setFont(font)
+        for widget in (dialog, *dialog.findChildren(QWidget)):
+            widget.setFont(font)
+
+        def form_width():
+            dialog.main_layout.invalidate()
+            return dialog.scroll_area.widget().minimumSizeHint().width()
+
+        with_the_row = form_width()
+        dialog.main_layout.takeRow(dialog.lblAutoUpdate)  # not removeRow, which deletes the widgets
+        assert with_the_row == form_width()

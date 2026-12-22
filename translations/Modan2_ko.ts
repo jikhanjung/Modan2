@@ -957,72 +957,72 @@ If you keep them, they are imported as real coordinates.</source>
 <context>
     <name>ModanMainWindow</name>
     <message>
-        <location filename="../Modan2.py" line="303"/>
+        <location filename="../Modan2.py" line="302"/>
         <source>New Dataset<byte value="x9"/>Ctrl+N</source>
         <translation>새 데이터셋	Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="282"/>
+        <location filename="../Modan2.py" line="281"/>
         <source>Modan2</source>
         <translation>모단2</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="325"/>
+        <location filename="../Modan2.py" line="324"/>
         <source>New Object<byte value="x9"/>Ctrl+Shift+N</source>
         <translation>새 개체	Ctrl+Shift+N</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="333"/>
+        <location filename="../Modan2.py" line="332"/>
         <source>Import<byte value="x9"/>Ctrl+I</source>
         <translation>불러오기	Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="336"/>
+        <location filename="../Modan2.py" line="335"/>
         <source>Export<byte value="x9"/>Ctrl+E</source>
         <translation>내보내기	Ctrl+E</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="343"/>
+        <location filename="../Modan2.py" line="342"/>
         <source>Analyze<byte value="x9"/>Ctrl+G</source>
         <translation>분석	Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="346"/>
+        <location filename="../Modan2.py" line="345"/>
         <source>Preferences</source>
         <translation>설정</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="348"/>
+        <location filename="../Modan2.py" line="347"/>
         <source>Exit<byte value="x9"/>Ctrl+W</source>
         <translation>나가기	Ctrl+W</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="351"/>
+        <location filename="../Modan2.py" line="350"/>
         <source>About<byte value="x9"/>F1</source>
         <translation>도움말	F1</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="798"/>
+        <location filename="../Modan2.py" line="797"/>
         <source>File</source>
         <translation>파일</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="799"/>
+        <location filename="../Modan2.py" line="798"/>
         <source>Edit</source>
         <translation>편집</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="800"/>
+        <location filename="../Modan2.py" line="799"/>
         <source>Data</source>
         <translation>데이터</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="801"/>
+        <location filename="../Modan2.py" line="800"/>
         <source>Help</source>
         <translation>도움말</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2216"/>
+        <location filename="../Modan2.py" line="2215"/>
         <source>Warning</source>
         <translation>경고</translation>
     </message>
@@ -1057,117 +1057,117 @@ If you keep them, they are imported as real coordinates.</source>
         <translation type="obsolete">주성분분석에 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1160"/>
+        <location filename="../Modan2.py" line="1159"/>
         <source>Save Changes</source>
         <translation>변경사항 저장</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1161"/>
+        <location filename="../Modan2.py" line="1160"/>
         <source>Edit Object</source>
         <translation>개체 편집</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1162"/>
+        <location filename="../Modan2.py" line="1161"/>
         <source>Add Object</source>
         <translation>개체 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1385"/>
+        <location filename="../Modan2.py" line="1384"/>
         <source>Add Variable</source>
         <translation>변수 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1293"/>
+        <location filename="../Modan2.py" line="1292"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1295"/>
+        <location filename="../Modan2.py" line="1294"/>
         <source>Analysis Details</source>
         <translation>분석 세부사항</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1350"/>
+        <location filename="../Modan2.py" line="1349"/>
         <source>Data Exploration</source>
         <translation>데이터 탐색</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1385"/>
+        <location filename="../Modan2.py" line="1384"/>
         <source>Enter new variable name</source>
         <translation>새 변수 이름을 입력하세요</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1407"/>
+        <location filename="../Modan2.py" line="1406"/>
         <source>Are you sure to delete the selected object?</source>
         <translation>선택한 개체들을 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1435"/>
+        <location filename="../Modan2.py" line="1434"/>
         <source>Add child dataset</source>
         <translation>하위 데이터셋 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1437"/>
+        <location filename="../Modan2.py" line="1436"/>
         <source>Add object</source>
         <translation>개체 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1439"/>
+        <location filename="../Modan2.py" line="1438"/>
         <source>Add analysis</source>
         <translation>새 분석</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1441"/>
+        <location filename="../Modan2.py" line="1440"/>
         <source>Explore data</source>
         <translation>데이터 탐색</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1443"/>
+        <location filename="../Modan2.py" line="1442"/>
         <source>Delete analysis</source>
         <translation>분석결과 삭제</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1445"/>
+        <location filename="../Modan2.py" line="1444"/>
         <source>Reload</source>
         <translation>새로고침</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1471"/>
+        <location filename="../Modan2.py" line="1470"/>
         <source>Are you sure to delete the selected analysis?</source>
         <translation>선택한 분석결과를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1951"/>
+        <location filename="../Modan2.py" line="1950"/>
         <source>Dimension mismatch</source>
         <translation>차원 불일치</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2061"/>
+        <location filename="../Modan2.py" line="2060"/>
         <source>Importing 3d model files...</source>
         <translation>3D 모델 파일 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2063"/>
+        <location filename="../Modan2.py" line="2062"/>
         <source>Importing image files...</source>
         <translation>이미지 파일 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2087"/>
+        <location filename="../Modan2.py" line="2086"/>
         <source>Dimension mismatch.</source>
         <translation>차원 불일치</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2095"/>
+        <location filename="../Modan2.py" line="2094"/>
         <source>Cannot process directory...</source>
         <translation>디렉토리에서 데이터를 불러올 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2098"/>
+        <location filename="../Modan2.py" line="2097"/>
         <source>Nothing to import.</source>
         <translation>불러올 데이터가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="2216"/>
+        <location filename="../Modan2.py" line="2215"/>
         <source>Data has been changed. Do you want to save?</source>
         <translation>데이터가 수정되었습니다. 저장하시겠습니까?</translation>
     </message>
@@ -1192,7 +1192,7 @@ If you keep them, they are imported as real coordinates.</source>
         <translation type="obsolete">디렉토리 열기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="859"/>
+        <location filename="../Modan2.py" line="858"/>
         <source>About</source>
         <translation>정보</translation>
     </message>
@@ -1207,57 +1207,57 @@ If you keep them, they are imported as real coordinates.</source>
         <translation type="obsolete">디렉토리</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="301"/>
+        <location filename="../Modan2.py" line="300"/>
         <source>Main Toolbar</source>
         <translation>메인 툴바</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="307"/>
+        <location filename="../Modan2.py" line="306"/>
         <source>Cell selection</source>
         <translation>셀 선택</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="311"/>
+        <location filename="../Modan2.py" line="310"/>
         <source>Row selection</source>
         <translation>행 선택</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="314"/>
+        <location filename="../Modan2.py" line="313"/>
         <source>Add variable</source>
         <translation>변수 추가</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="316"/>
+        <location filename="../Modan2.py" line="315"/>
         <source>Save changes<byte value="x9"/>Ctrl+S</source>
         <translation>변경사항 저장	Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="328"/>
+        <location filename="../Modan2.py" line="327"/>
         <source>Edit Object<byte value="x9"/>Ctrl+Shift+O</source>
         <translation>개체 편집	Ctrl+Shift+O</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1122"/>
+        <location filename="../Modan2.py" line="1121"/>
         <source>Object Viewer</source>
         <translation>개체 보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="354"/>
+        <location filename="../Modan2.py" line="353"/>
         <source>Preview</source>
         <translation>미리보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="359"/>
+        <location filename="../Modan2.py" line="358"/>
         <source>Toggle object preview overlay (Ctrl+P)</source>
         <translation>개체 미리보기 오버레이 켜기/끄기 (Ctrl+P)</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="399"/>
+        <location filename="../Modan2.py" line="398"/>
         <source>View</source>
         <translation>보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1281"/>
+        <location filename="../Modan2.py" line="1280"/>
         <source>No dataset or analysis selected</source>
         <translation>데이터셋 또는 분석이 선택되지 않았습니다</translation>
     </message>
@@ -1286,111 +1286,111 @@ Continuing without it will start an empty library in that location.</source>
         <translation type="obsolete">기본 위치 사용</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="901"/>
+        <location filename="../Modan2.py" line="900"/>
         <source>Checking for updates...</source>
         <translation>업데이트 확인 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="905"/>
+        <location filename="../Modan2.py" line="904"/>
         <source>Download installer</source>
         <translation>설치 파일 내려받기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="905"/>
+        <location filename="../Modan2.py" line="904"/>
         <source>Download page</source>
         <translation>내려받기 페이지</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="906"/>
+        <location filename="../Modan2.py" line="905"/>
         <source>A new version is available: v{}</source>
         <translation>새 버전이 있습니다: v{}</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="906"/>
+        <location filename="../Modan2.py" line="905"/>
         <source>Release notes</source>
         <translation>변경 내역</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="912"/>
+        <location filename="../Modan2.py" line="911"/>
         <source>You have the latest version.</source>
         <translation>최신 버전을 사용 중입니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="913"/>
+        <location filename="../Modan2.py" line="912"/>
         <source>Could not check for updates.</source>
         <translation>업데이트를 확인할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="913"/>
+        <location filename="../Modan2.py" line="912"/>
         <source>See all releases</source>
         <translation>전체 릴리스 보기</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="339"/>
+        <location filename="../Modan2.py" line="338"/>
         <source>Back Up Library...</source>
         <translation>라이브러리 백업...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="341"/>
+        <location filename="../Modan2.py" line="340"/>
         <source>Restore from Backup...</source>
         <translation>백업에서 복원...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1548"/>
+        <location filename="../Modan2.py" line="1547"/>
         <source>Back up library</source>
         <translation>라이브러리 백업</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1601"/>
+        <location filename="../Modan2.py" line="1600"/>
         <source>Modan2 library backup (*.zip)</source>
         <translation>Modan2 라이브러리 백업 (*.zip)</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1547"/>
+        <location filename="../Modan2.py" line="1546"/>
         <source>Backing up your library...</source>
         <translation>라이브러리를 백업하는 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1635"/>
+        <location filename="../Modan2.py" line="1634"/>
         <source>Stop</source>
         <translation>중지</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1554"/>
+        <location filename="../Modan2.py" line="1553"/>
         <source>Backing up {}...</source>
         <translation>{} 백업 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1554"/>
+        <location filename="../Modan2.py" line="1553"/>
         <source>Finishing...</source>
         <translation>마무리하는 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1561"/>
+        <location filename="../Modan2.py" line="1560"/>
         <source>Could not back up the library</source>
         <translation>라이브러리를 백업하지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1569"/>
+        <location filename="../Modan2.py" line="1568"/>
         <source>Backed up {} dataset(s) to:
 {}</source>
         <translation>데이터셋 {}개를 다음 위치에 백업했습니다:
 {}</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1574"/>
+        <location filename="../Modan2.py" line="1573"/>
         <source>
 ...and {} more.</source>
         <translation>
 ...외 {}개.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1579"/>
+        <location filename="../Modan2.py" line="1578"/>
         <source>Backed up, with files missing</source>
         <translation>백업 완료 (일부 파일 누락)</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1579"/>
+        <location filename="../Modan2.py" line="1578"/>
         <source>{}
 
 These files are recorded in the database but were not on disk, so they are not in the backup:
@@ -1401,22 +1401,22 @@ These files are recorded in the database but were not on disk, so they are not i
 {}{}</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1588"/>
+        <location filename="../Modan2.py" line="1587"/>
         <source>Library backed up</source>
         <translation>라이브러리 백업 완료</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1636"/>
+        <location filename="../Modan2.py" line="1635"/>
         <source>Restore from backup</source>
         <translation>백업에서 복원</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1613"/>
+        <location filename="../Modan2.py" line="1612"/>
         <source>Not a library backup</source>
         <translation>라이브러리 백업 파일이 아닙니다</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1616"/>
+        <location filename="../Modan2.py" line="1615"/>
         <source>This backup holds {} dataset(s) and {} saved analysis(es), made on {}.
 
 They will be added to your library alongside what is already there — nothing is replaced or deleted. A dataset whose name is taken gets a new one.
@@ -1429,59 +1429,59 @@ Continue?</source>
 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1635"/>
+        <location filename="../Modan2.py" line="1634"/>
         <source>Restoring...</source>
         <translation>복원하는 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1642"/>
+        <location filename="../Modan2.py" line="1641"/>
         <source>Restoring {}...</source>
         <translation>{} 복원 중...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1649"/>
+        <location filename="../Modan2.py" line="1648"/>
         <source>Could not restore the backup</source>
         <translation>백업을 복원하지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1656"/>
+        <location filename="../Modan2.py" line="1655"/>
         <source>Restored, with failures</source>
         <translation>복원 완료 (일부 실패)</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1656"/>
+        <location filename="../Modan2.py" line="1655"/>
         <source>Restored {} dataset(s). These could not be restored:
 {}</source>
         <translation>데이터셋 {}개를 복원했습니다. 다음 항목은 복원하지 못했습니다:
 {}</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1665"/>
+        <location filename="../Modan2.py" line="1664"/>
         <source>Backup restored</source>
         <translation>백업 복원 완료</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1665"/>
+        <location filename="../Modan2.py" line="1664"/>
         <source>Restored {} dataset(s).</source>
         <translation>데이터셋 {}개를 복원했습니다.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1350"/>
+        <location filename="../Modan2.py" line="1349"/>
         <source>This analysis has no CVA results. Choose the PCA tab to explore it.</source>
         <translation>이 분석에는 CVA 결과가 없습니다. PCA 탭을 선택해 살펴보십시오.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="877"/>
+        <location filename="../Modan2.py" line="876"/>
         <source>Update...</source>
         <translation>업데이트...</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1066"/>
+        <location filename="../Modan2.py" line="1065"/>
         <source>Modan2 Update</source>
         <translation>Modan2 업데이트</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1017"/>
+        <location filename="../Modan2.py" line="1016"/>
         <source>The new version has been downloaded:
 {}
 
@@ -1492,7 +1492,7 @@ Quit Modan2, then drag the new Modan2 from the disk image to your Applications f
 Modan2를 종료한 뒤 디스크 이미지에 있는 새 Modan2를 응용 프로그램 폴더로 끌어다 놓으세요.</translation>
     </message>
     <message>
-        <location filename="../Modan2.py" line="1066"/>
+        <location filename="../Modan2.py" line="1065"/>
         <source>The update could not be installed. Your installed version is unchanged.</source>
         <translation>업데이트를 설치하지 못했습니다. 설치되어 있던 버전은 그대로입니다.</translation>
     </message>
@@ -1931,157 +1931,157 @@ Modan2를 종료한 뒤 디스크 이미지에 있는 새 Modan2를 응용 프�
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="449"/>
+        <location filename="../dialogs/preferences_dialog.py" line="452"/>
         <source>English</source>
         <translation>English</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="450"/>
+        <location filename="../dialogs/preferences_dialog.py" line="453"/>
         <source>Korean</source>
         <translation>한글</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="965"/>
+        <location filename="../dialogs/preferences_dialog.py" line="968"/>
         <source>Remember Geometry</source>
         <translation>윈도우 모양 기억</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="966"/>
+        <location filename="../dialogs/preferences_dialog.py" line="969"/>
         <source>Toolbar Icon Size</source>
         <translation>툴바 아이콘 크기</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="967"/>
+        <location filename="../dialogs/preferences_dialog.py" line="970"/>
         <source>Data point size</source>
         <translation>데이터 포인트 크기</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="968"/>
+        <location filename="../dialogs/preferences_dialog.py" line="971"/>
         <source>Data point colors</source>
         <translation>데이터 포인트 색깔</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="969"/>
+        <location filename="../dialogs/preferences_dialog.py" line="972"/>
         <source>Data point markers</source>
         <translation>데이터 포인트 마커</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="970"/>
+        <location filename="../dialogs/preferences_dialog.py" line="973"/>
         <source>Landmark</source>
         <translation>랜드마크</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="971"/>
+        <location filename="../dialogs/preferences_dialog.py" line="974"/>
         <source>Wireframe</source>
         <translation>와이어프레임</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="972"/>
+        <location filename="../dialogs/preferences_dialog.py" line="975"/>
         <source>Index</source>
         <translation>인덱스</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="973"/>
+        <location filename="../dialogs/preferences_dialog.py" line="976"/>
         <source>Background Color</source>
         <translation>배경색</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="977"/>
+        <location filename="../dialogs/preferences_dialog.py" line="980"/>
         <source>Language</source>
         <translation>언어</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="989"/>
+        <location filename="../dialogs/preferences_dialog.py" line="992"/>
         <source>Reset</source>
         <translation>초기화</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="462"/>
+        <location filename="../dialogs/preferences_dialog.py" line="465"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="993"/>
+        <location filename="../dialogs/preferences_dialog.py" line="996"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="981"/>
+        <location filename="../dialogs/preferences_dialog.py" line="984"/>
         <source>Yes</source>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="982"/>
+        <location filename="../dialogs/preferences_dialog.py" line="985"/>
         <source>No</source>
         <translation>아니오</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="996"/>
+        <location filename="../dialogs/preferences_dialog.py" line="999"/>
         <source>Large</source>
         <translation>크게</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="996"/>
+        <location filename="../dialogs/preferences_dialog.py" line="999"/>
         <source>Small</source>
         <translation>작게</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1003"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1006"/>
         <source>Medium</source>
         <translation>중간</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="349"/>
+        <location filename="../dialogs/preferences_dialog.py" line="352"/>
         <source>3D</source>
         <translation>3D</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="335"/>
+        <location filename="../dialogs/preferences_dialog.py" line="338"/>
         <source>2D</source>
         <translation>2D</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1003"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1006"/>
         <source>Thin</source>
         <translation>가늘게</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1003"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1006"/>
         <source>Thick</source>
         <translation>굵게</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="990"/>
+        <location filename="../dialogs/preferences_dialog.py" line="993"/>
         <source>Vivid</source>
         <translation>원색</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="991"/>
+        <location filename="../dialogs/preferences_dialog.py" line="994"/>
         <source>Pastel</source>
         <translation>파스텔톤</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="992"/>
+        <location filename="../dialogs/preferences_dialog.py" line="995"/>
         <source>Okay</source>
         <translation>확인</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="975"/>
+        <location filename="../dialogs/preferences_dialog.py" line="978"/>
         <source>Browse...</source>
         <translation>찾아보기...</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="974"/>
+        <location filename="../dialogs/preferences_dialog.py" line="977"/>
         <source>Data folder</source>
         <translation>데이터 폴더</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1043"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1046"/>
         <source>Select a folder</source>
         <translation>폴더 선택</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1184"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1187"/>
         <source>Change data folder</source>
         <translation>데이터 폴더 변경</translation>
     </message>
@@ -2112,39 +2112,39 @@ Continue?</source>
 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1256"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1259"/>
         <source>Restart required</source>
         <translation>다시 시작 필요</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1256"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1259"/>
         <source>Restart Modan2 for the new data folder to take effect.</source>
         <translation>새 데이터 폴더를 적용하려면 Modan2를 다시 시작하십시오.</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1092"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1095"/>
         <source>This folder is not a good place for your data</source>
         <translation>이 폴더는 데이터를 두기에 적합하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1098"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1101"/>
         <source>Use it anyway</source>
         <translation>그래도 사용</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1099"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1102"/>
         <source>Choose another folder</source>
         <translation>다른 폴더 선택</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1110"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1113"/>
         <source>Modan2 will keep your data in:
 {}</source>
         <translation>Modan2가 데이터를 다음 위치에 보관합니다:
 {}</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1111"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1114"/>
         <source>Move your existing library there now? It is {} files, {}.
 
 Nothing is deleted until the copy has been checked, and you can stop partway -- your data stays where it is if you do.</source>
@@ -2153,27 +2153,27 @@ Nothing is deleted until the copy has been checked, and you can stop partway -- 
 복사본을 확인하기 전까지는 아무것도 삭제되지 않으며, 도중에 중지할 수 있습니다 -- 중지하면 데이터는 원래 자리에 그대로 남습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1118"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1121"/>
         <source>Move now</source>
         <translation>지금 옮기기</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1119"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1122"/>
         <source>Change the setting only</source>
         <translation>설정만 변경</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1139"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1142"/>
         <source>Modan2 will open the library that is already in that folder.</source>
         <translation>Modan2가 그 폴더에 이미 있는 라이브러리를 엽니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1141"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1144"/>
         <source>Your database, images and 3D models are not moved. Until you move them yourself, Modan2 will start with an empty library there.</source>
         <translation>데이터베이스, 이미지, 3D 모델은 옮겨지지 않습니다. 직접 옮기기 전까지 Modan2는 그곳에서 빈 라이브러리로 시작합니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1146"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1149"/>
         <source>Modan2 will use this folder the next time it starts:
 {}
 
@@ -2188,46 +2188,46 @@ Continue?</source>
 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1183"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1186"/>
         <source>Moving your data...</source>
         <translation>데이터를 옮기는 중...</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1183"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1186"/>
         <source>Stop</source>
         <translation>중지</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1190"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1193"/>
         <source>Moving {}...</source>
         <translation>{} 옮기는 중...</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1213"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1216"/>
         <source>Could not move the data</source>
         <translation>데이터를 옮기지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1262"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1265"/>
         <source>Data folder changed</source>
         <translation>데이터 폴더 변경됨</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="1262"/>
+        <location filename="../dialogs/preferences_dialog.py" line="1265"/>
         <source>Your data is now in:
 {}</source>
         <translation>이제 데이터가 다음 위치에 있습니다:
 {}</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="979"/>
-        <source>Check automatically once a day</source>
-        <translation>하루에 한 번 자동으로 확인</translation>
+        <location filename="../dialogs/preferences_dialog.py" line="982"/>
+        <source>Once a day</source>
+        <translation>하루에 한 번</translation>
     </message>
     <message>
-        <location filename="../dialogs/preferences_dialog.py" line="978"/>
-        <source>Updates</source>
-        <translation>업데이트</translation>
+        <location filename="../dialogs/preferences_dialog.py" line="981"/>
+        <source>Check for updates</source>
+        <translation>업데이트 확인</translation>
     </message>
 </context>
 <context>

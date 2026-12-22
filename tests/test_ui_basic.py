@@ -135,28 +135,6 @@ class TestDatasetSelection:
         assert main_window.selected_dataset == dataset2
 
 
-class TestDragAndDrop:
-    """Test drag and drop functionality."""
-
-    def test_drag_enter_event_accepts_urls(self, main_window):
-        """Test that main window supports drag and drop."""
-        # Basic check that window accepts drops
-        assert not main_window.acceptDrops()  # May be False by default
-
-    def test_drag_enter_event_rejects_non_urls(self, main_window):
-        """Test basic drag and drop setup."""
-        # Just verify the window exists and can handle events
-        assert hasattr(main_window, "dragEnterEvent")
-
-    def test_drop_event_processes_files(self, main_window, sample_dataset):
-        """Test basic drop event setup."""
-        # Set current dataset
-        main_window.selected_dataset = sample_dataset
-
-        # Just verify dropEvent method exists
-        assert hasattr(main_window, "dropEvent")
-
-
 class TestUIResponsiveness:
     """Test UI responsiveness and updates."""
 

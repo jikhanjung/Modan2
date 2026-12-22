@@ -585,29 +585,32 @@ class ObjectDialog(QDialog):
             )
             if file_path == "":
                 return
-            self.object_view.set_image(file_path)
-            self.on_media_loaded(file_path)
-
         else:
             file_path, _ = QFileDialog.getOpenFileName(
                 self, self.tr("Open File"), mu.USER_PROFILE_DIRECTORY, "3D Files (*.obj *.stl *.ply)"
             )
             if file_path == "":
                 return
-            # print("file_path 1:", file_path)
-            file_path = mu.process_3d_file(file_path)
-            # print("file_path 2:", file_path)
 
+        self.load_media_file(file_path)
+
+    def load_media_file(self, file_path):
+        """Load an image or 3D model file into the viewer.
+
+        Both the Load button and a file dropped on the viewer come here.
+        """
+        if self.object_view is self.object_view_3d:
+            file_path = mu.process_3d_file(file_path)
             self.object_view.set_threed_model(file_path)
-            self.on_media_loaded(file_path)
+        else:
+            self.object_view.set_image(file_path)
+        self.on_media_loaded(file_path)
 
     def on_media_loaded(self, file_path):
         """Bring the dialog up to date with a file just loaded into the viewer.
 
-        Every path that loads a file into an open dialog ends here: the Load
-        button above and the viewers' ``dropEvent``. ``set_object`` cannot do it,
-        because it reads what the object has in the database and nothing is
-        saved yet.
+        ``set_object`` cannot do it, because it reads what the object has in the
+        database and nothing is saved yet.
         """
         if self.object_view is self.object_view_2d:
             self.object_view_2d.shrink_to_working_copy()

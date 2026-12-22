@@ -14,6 +14,7 @@ import platformdirs
 
 # from stl import mesh
 import trimesh
+from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import QMessageBox
 
@@ -944,6 +945,36 @@ def process_dropped_file_name(file_name):
     return file_path
 
 
+def dropped_file_paths(mime_data) -> list[str]:
+    """The files in a drop, from the ``QMimeData`` that describes it.
+
+    The URL list is the part made for this. The text that comes with it differs
+    between file managers: URLs or plain paths, with or without a line break at the
+    end. It is only read when there is no URL list.
+    """
+    if mime_data.hasUrls():
+        return [url.toLocalFile() for url in mime_data.urls() if url.isLocalFile()]
+    return [process_dropped_file_name(line.strip()) for line in mime_data.text().splitlines() if line.strip()]
+
+
+def single_dropped_file(mime_data, extensions) -> str | None:
+    """The file in a drop, if it is just one and has one of ``extensions``."""
+    paths = dropped_file_paths(mime_data)
+    if len(paths) == 1 and Path(paths[0]).suffix[1:].lower() in extensions:
+        return paths[0]
+    return None
+
+
+def accept_dropped_files(event):
+    """Accept a drag or drop of files, always as a copy.
+
+    With Shift held, the file manager proposes a move. Accepting that tells it that
+    the files are ours now, and it may delete them.
+    """
+    event.setDropAction(Qt.CopyAction)
+    event.accept()
+
+
 def process_3d_file(file_name):
     # get extension
     file_extension = os.path.splitext(file_name)[1][1:].lower()
@@ -1675,6 +1706,15 @@ def safe_extract_zip(zip_path: str, dest_dir: str) -> str:
                 raise ValueError(f"Unsafe path in ZIP: {member.filename}")
         zf.extractall(dest)
     return str(dest)
+
+
+def is_dataset_package(zip_path: str) -> bool:
+    """Whether a file is a dataset exported as JSON+ZIP, not just any ZIP file."""
+    try:
+        with zipfile.ZipFile(zip_path) as zf:
+            return "dataset.json" in zf.namelist()
+    except (OSError, zipfile.BadZipFile):
+        return False
 
 
 def read_json_from_zip(zip_path: str) -> dict:

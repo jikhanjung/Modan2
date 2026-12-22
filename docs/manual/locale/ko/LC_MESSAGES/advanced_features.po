@@ -1231,6 +1231,11 @@ msgid ""
 msgstr ""
 "TPS, NTS, X1Y1, Morphologika 파일을 데이터셋 트리로 끌어다 놓기: 그 파일로 가져오기 대화상자 열기"
 
+msgid ""
+"Drag a dataset exported as JSON+ZIP anywhere into the main window: open the "
+"Import dialog with that file"
+msgstr "JSON+ZIP으로 내보낸 데이터셋을 메인 창 아무 곳에나 끌어다 놓기: 그 파일로 가져오기 대화상자 열기"
+
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/advanced_features.rst:866
 msgid ""
 "Drag images or 3D models onto the object table: one new object per file"
@@ -1239,8 +1244,10 @@ msgstr "이미지나 3D 모델을 객체 표로 끌어다 놓기: 파일마다 �
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/advanced_features.rst:867
 msgid ""
 "Drag an image or 3D model onto the Object Dialog's viewer: attach it to "
-"that object"
-msgstr "이미지나 3D 모델을 객체 대화상자의 뷰어로 끌어다 놓기: 그 객체에 첨부"
+"that object, as **Load Image** / **Load 3D Model** does"
+msgstr ""
+"이미지나 3D 모델을 객체 대화상자의 뷰어로 끌어다 놓기: **이미지 열기**\\ (Load Image) / **3D 모델 "
+"불러오기**\\ (Load 3D Model)와 똑같이 그 객체에 첨부"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/advanced_features.rst:870
 msgid "Further Resources"

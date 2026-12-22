@@ -661,26 +661,29 @@ class ObjectViewer3D(QGLWidget):
         # print("scale:", scale)
         return scale * 0.5
 
-    def dragEnterEvent(self, event):
+    def _dropped_model(self, event):
+        """The 3D model file being dropped, if this viewer can take it.
+
+        Only the object dialog's viewer does. Elsewhere the drop is left to the
+        window.
+        """
         if self.object_dialog is None:
-            return
-        file_name = event.mimeData().text()
-        if file_name.split(".")[-1].lower() in mu.MODEL_EXTENSION_LIST:
-            event.acceptProposedAction()
-        else:
+            return None
+        return mu.single_dropped_file(event.mimeData(), mu.MODEL_EXTENSION_LIST)
+
+    def dragEnterEvent(self, event):
+        if self._dropped_model(event) is None:
             event.ignore()
+        else:
+            mu.accept_dropped_files(event)
 
     @guard_slot("Failed to load dropped 3D model")
     def dropEvent(self, event):
-        if self.object_dialog is None:
+        file_path = self._dropped_model(event)
+        if file_path is None:
             return
-
-        file_path = event.mimeData().text()
-        file_path = mu.process_dropped_file_name(file_path)
-        file_path = mu.process_3d_file(file_path)
-
-        self.set_threed_model(file_path)
-        self.object_dialog.on_media_loaded(file_path)
+        mu.accept_dropped_files(event)
+        self.object_dialog.load_media_file(file_path)
 
     def set_threed_model(self, file_path):
         ext = file_path.split(".")[-1].lower()

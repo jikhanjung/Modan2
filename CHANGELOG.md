@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **A dataset exported as JSON+ZIP can be dropped anywhere in the main window.**
+  The Import dialog opens with it chosen. Before, only the dataset tree took it.
 - **Modan2 can update itself.** Once a day, shortly after it starts, it checks
   whether a newer release is out and offers to install it: *Update Now*,
   *Later*, or *Skip This Version*. On Windows and with the Linux AppImage it
@@ -29,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   they ran only on the very newest ones.
 - **The Linux AppImage starts on Wayland desktops.** It chose a graphics
   interface that the package does not contain. It now runs through XWayland.
+- **Dropping an image or 3D model on the object dialog** was refused, or loaded
+  the wrong file, with file managers that describe the file differently from
+  Windows Explorer.
+- Dragging a file over the dataset tree no longer leaves the mouse pointer in its
+  dragging shape.
+- The file manager no longer hangs while the Import dialog that a drop opened is
+  still open.
 
 
 ## [0.2.2] - 2026-12-22

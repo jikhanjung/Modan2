@@ -59,15 +59,69 @@ msgstr "업데이트 확인"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:21
 msgid ""
-"Open **Help → About** (``F1``). Modan2 asks GitHub whether a newer release "
-"has been published and, if there is one, shows its version with a link to "
-"the installer for your system and to its release notes. Nothing is "
-"downloaded or installed automatically, and Modan2 contacts GitHub only when "
-"you open this box (once per session)."
+"Modan2 asks GitHub once a day, shortly after it starts, whether a newer "
+"release has been published, and tells you if there is one. You then choose:"
 msgstr ""
-"**Help → About**\\ (``F1``)를 여세요. Modan2가 GitHub에 새 릴리스가 나왔는지 묻고, 있으면 그 버전과 "
-"함께 사용 중인 시스템용 설치 파일 링크와 변경 내역 링크를 보여줍니다. 자동으로 내려받거나 설치하지는 않으며, GitHub에는 이 창을"
-" 열 때만(세션당 한 번) 접속합니다."
+"Modan2는 하루에 한 번, 시작한 직후에 새 릴리스가 나왔는지 GitHub에 묻고, 있으면 알려줍니다. 그러면 다음 중에서 고릅니다:"
+
+msgid ""
+"**Update Now**: Modan2 downloads the new version and installs it."
+msgstr "**지금 업데이트**\\ (Update Now): Modan2가 새 버전을 내려받아 설치합니다."
+
+msgid "**Later**: you are asked again another day."
+msgstr "**나중에**\\ (Later): 다른 날 다시 묻습니다."
+
+msgid ""
+"**Skip This Version**: you are not asked again until a newer one appears."
+msgstr "**이 버전 건너뛰기**\\ (Skip This Version): 더 새로운 버전이 나올 때까지 다시 묻지 않습니다."
+
+msgid ""
+"Nothing is downloaded until you choose **Update Now**, and a download is "
+"installed only if its checksum matches the one published for that release. "
+"What happens next depends on your system:"
+msgstr ""
+"**지금 업데이트** 를 고르기 전에는 아무것도 내려받지 않으며, 내려받은 파일은 그 릴리스에 공개된 체크섬과 일치할 때만 설치합니다. 그 "
+"다음은 시스템에 따라 다릅니다:"
+
+msgid ""
+"**Windows**: Modan2 closes, the installer runs without asking anything, and "
+"the new version starts. If you have a second Modan2 window open, close it "
+"first."
+msgstr ""
+"**Windows**: Modan2가 닫히고, 설치 프로그램이 아무것도 묻지 않고 실행된 뒤 새 버전이 시작됩니다. Modan2를 하나 더 "
+"띄워 두었다면 먼저 닫으세요."
+
+msgid ""
+"**Linux**: Modan2 first makes sure that the new version starts on your "
+"computer. It then closes, the AppImage file is replaced by the new one under"
+" the same name, and the new version starts."
+msgstr ""
+"**Linux**: 먼저 새 버전이 이 컴퓨터에서 시작되는지 확인합니다. 그런 다음 Modan2가 닫히고, AppImage 파일이 같은 이름의 새 "
+"파일로 바뀐 뒤 새 버전이 시작됩니다."
+
+msgid ""
+"**macOS**: the disk image opens. Quit Modan2 and drag the new ``Modan2.app``"
+" to Applications."
+msgstr "**macOS**: 디스크 이미지가 열립니다. Modan2를 종료하고 새 ``Modan2.app`` 을 응용 프로그램 폴더로 끌어다 놓으세요."
+
+msgid ""
+"If this copy of Modan2 cannot update itself — an AppImage in a folder you "
+"cannot write to, for example — you are given the download page instead."
+msgstr ""
+"쓰기 권한이 없는 폴더에 있는 AppImage처럼 Modan2가 스스로 업데이트할 수 없는 경우에는 대신 다운로드 페이지를 안내합니다."
+
+msgid ""
+"To check at any time, open **Help → About** (``F1``), which also links the "
+"installer and the release notes. To turn the daily check off, clear "
+"**Check for updates** in **Edit → Preferences**; Modan2 then contacts GitHub only when "
+"you open the About box."
+msgstr ""
+"아무 때나 확인하려면 **Help → About**\\ (``F1``)를 여세요. 설치 파일과 변경 내역 링크도 있습니다. 매일 하는 "
+"확인을 끄려면 **Edit → Preferences** 에서 **업데이트 확인**\\ (Check for updates)을 해제하세요. 그러면 Modan2는 "
+"About 창을 열 때만 GitHub에 접속합니다."
+
+msgid "Which versions you are offered depends on the one you run:"
+msgstr "어떤 버전을 알려주는지는 지금 쓰는 버전에 따라 다릅니다:"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:27
 msgid ""
@@ -86,11 +140,13 @@ msgstr "**정식** 릴리스를 쓰고 있다면 더 새로운 정식 릴리스�
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:32
 msgid ""
 "If the check fails (no internet, or a network that blocks the request), the "
-"box says so and links the releases page instead. On a network that inspects "
-"secure connections with its own certificate, the check trusts the "
+"About box says so and links the releases page instead; the daily check says "
+"nothing and tries again the next time Modan2 starts. On a network that "
+"inspects secure connections with its own certificate, the check trusts the "
 "certificates your operating system trusts, as your browser does."
 msgstr ""
-"확인에 실패하면(인터넷이 없거나 네트워크가 요청을 막는 경우) 그 사실을 알리고 대신 릴리스 페이지 링크를 보여줍니다. 자체 인증서로 "
+"확인에 실패하면(인터넷이 없거나 네트워크가 요청을 막는 경우) About 창은 그 사실을 알리고 대신 릴리스 페이지 링크를 보여줍니다. 매일 "
+"하는 확인은 아무 말 없이 넘어가고 다음에 Modan2를 시작할 때 다시 시도합니다. 자체 인증서로 "
 "보안 연결을 검사하는 네트워크에서는 브라우저와 마찬가지로 운영체제가 신뢰하는 인증서를 신뢰합니다."
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:19
@@ -1972,6 +2028,10 @@ msgid ""
 msgstr ""
 "**데이터 폴더**\\ (Data folder): 라이브러리 전체가 있는 곳 (**찾아보기...**\\ (Browse...) / "
 "**초기화**\\ (Reset)). :doc:`faq` 참조"
+
+msgid ""
+"**Check for updates**: once a day, or not (see *Checking for Updates* above)"
+msgstr "**업데이트 확인**\\ (Check for updates): 하루에 한 번 확인할지 정합니다 (위의 *업데이트 확인* 참조)"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/user_guide.rst:868
 msgid ""

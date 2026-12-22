@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Modan2 can update itself.** Once a day, shortly after it starts, it checks
+  whether a newer release is out and offers to install it: *Update Now*,
+  *Later*, or *Skip This Version*. On Windows and with the Linux AppImage it
+  downloads the new version, closes, installs it and starts again; on macOS it
+  downloads the disk image and opens it. Nothing is downloaded unless you
+  accept, and a download that does not match the checksum published for the
+  release is not installed. **Help → About** has the same offer, and the daily
+  check can be turned off with *Check for updates* in Preferences.
+
+  This works from this version onwards: 0.2.2 and earlier have to be updated by
+  hand once more.
+
 
 ## [0.2.2] - 2026-12-22
 

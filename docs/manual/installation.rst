@@ -193,7 +193,11 @@ If all steps complete without errors, your installation is successful!
 Updating Modan2
 ---------------
 
-Download the package for the new release and install it the same way as before:
+From the first release after 0.2.2, Modan2 tells you when a new version is out
+and can install it for you; see *Checking for Updates* in :doc:`user_guide`.
+
+To update by hand, or from 0.2.2 and earlier, download the package for the new
+release and install it the same way as before:
 
 - **Windows**: run the new installer; it replaces the old version.
 - **macOS**: open the new DMG and replace ``Modan2.app`` in Applications.

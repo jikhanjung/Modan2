@@ -8,6 +8,7 @@ from PyQt5.QtCore import QPoint, QRect, Qt, QTranslator
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (
     QApplication,
+    QCheckBox,
     QColorDialog,
     QComboBox,
     QFileDialog,
@@ -194,6 +195,7 @@ class PreferencesDialog(BaseDialog):
         self._create_plot_widgets()
         self._create_language_widgets()
         self._create_data_folder_widgets()
+        self._create_update_widgets()
         self._create_button_widgets()
 
     def _create_data_folder_widgets(self):
@@ -219,6 +221,15 @@ class PreferencesDialog(BaseDialog):
         self.data_folder_layout.addWidget(self.edtDataFolder, 1)
         self.data_folder_layout.addWidget(self.btnDataFolder)
         self.data_folder_layout.addWidget(self.btnResetDataFolder)
+
+    def _create_update_widgets(self):
+        """Create the switch for the automatic update check. The check itself is
+        ``ModanMainWindow.start_automatic_update_check``.
+
+        The texts are short on purpose: under a wide font a longer one is the
+        widest row of the form, and the dialog no longer fits a small screen."""
+        self.chkAutoUpdate = QCheckBox(self.tr("Once a day"))
+        self.chkAutoUpdate.setChecked(True)
 
     def _create_geometry_widgets(self):
         """Create window geometry preference widgets."""
@@ -475,6 +486,7 @@ class PreferencesDialog(BaseDialog):
         self.lblBgcolorLabel = QLabel(self.tr("Background Color"))
         self.lblLang = QLabel(self.tr("Language"))
         self.lblDataFolder = QLabel(self.tr("Data folder"))
+        self.lblAutoUpdate = QLabel(self.tr("Check for updates"))
 
         # Add rows
         self.main_layout.addRow(self.lblGeometry, self.gbRememberGeomegry)
@@ -501,6 +513,7 @@ class PreferencesDialog(BaseDialog):
         self.main_layout.addRow(self.lblBgcolorLabel, self.lblBgcolor)
         self.main_layout.addRow(self.lblLang, lang_widget)
         self.main_layout.addRow(self.lblDataFolder, data_folder_widget)
+        self.main_layout.addRow(self.lblAutoUpdate, self.chkAutoUpdate)
 
         # Wrap the form in a scroll area (usable on low-res monitors); pin the Save
         # button below it so it's always visible.
@@ -901,6 +914,8 @@ class PreferencesDialog(BaseDialog):
         self.edtDataFolder.setText(os.path.abspath(configured or mu.DEFAULT_DB_DIRECTORY))
         self.data_folder = Path(self.edtDataFolder.text())
 
+        self.chkAutoUpdate.setChecked(mu.value_to_bool(self.m_app.settings.value("Update/CheckAutomatically", True)))
+
         # Dialog geometry
         if self.m_app.remember_geometry:
             self.setGeometry(self.m_app.settings.value("WindowGeometry/PreferencesDialog", QRect(100, 100, 600, 400)))
@@ -946,6 +961,7 @@ class PreferencesDialog(BaseDialog):
         # Save other preferences
         self.m_app.settings.setValue("BackgroundColor", self.m_app.bgcolor)
         self.m_app.settings.setValue("Language", self.m_app.language)
+        self.m_app.settings.setValue("Update/CheckAutomatically", self.chkAutoUpdate.isChecked())
 
     def update_language(self):
         """Update all UI text with current language translations."""
@@ -962,6 +978,8 @@ class PreferencesDialog(BaseDialog):
         self.btnDataFolder.setText(self.tr("Browse..."))
         self.btnResetDataFolder.setText(self.tr("Reset"))
         self.lblLang.setText(self.tr("Language"))
+        self.lblAutoUpdate.setText(self.tr("Check for updates"))
+        self.chkAutoUpdate.setText(self.tr("Once a day"))
 
         self.rbRememberGeometryYes.setText(self.tr("Yes"))
         self.rbRememberGeometryNo.setText(self.tr("No"))

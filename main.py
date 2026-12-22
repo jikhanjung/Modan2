@@ -372,8 +372,15 @@ def main():
 
             QTimer.singleShot(2000, _self_test_exit)
 
+        else:
+            window.start_automatic_update_check()
+
         # Run application
         exit_code = app.exec_()
+
+        # Last, because the files being replaced are the ones this process runs
+        # from. Does nothing unless the user accepted an update.
+        window.install_pending_update(sys.argv[1:])
 
         logger.info(f"Application exited with code: {exit_code}")
         return exit_code
@@ -387,6 +394,11 @@ def main():
         if splash is not None:
             with contextlib.suppress(Exception):
                 splash.close()
+
+        if args.self_test:
+            # Nobody is there to close a dialog: it would turn a failure into a
+            # hang, for CI and for the trial start of an update (MdUpdate).
+            return 1
 
         # Try to show error dialog if Qt is available
         try:

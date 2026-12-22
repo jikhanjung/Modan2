@@ -21,6 +21,7 @@ from dialogs.import_dialog import ImportDatasetDialog
 from dialogs.object_dialog import ObjectDialog
 from dialogs.preferences_dialog import PreferencesDialog
 from dialogs.progress_dialog import ProgressDialog
+from dialogs.update_dialog import UpdateDialog
 
 # All dialogs have been migrated from ModanDialogs.py!
 
@@ -39,5 +40,6 @@ __all__ = [
     "ExportDatasetDialog",
     "ImportDatasetDialog",
     "PreferencesDialog",
+    "UpdateDialog",
     "DatasetOpsViewer",
 ]

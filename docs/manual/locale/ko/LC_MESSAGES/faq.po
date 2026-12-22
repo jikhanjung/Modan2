@@ -206,8 +206,8 @@ msgid "**Minimum Requirements:**"
 msgstr "**최소 요구 사항:**"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:79
-msgid "**OS:** Windows 10+, macOS 10.14+, or Ubuntu 18.04+"
-msgstr "**OS:** Windows 10 이상, macOS 10.14 이상, 또는 Ubuntu 18.04 이상"
+msgid "**OS:** Windows 10+, macOS 10.14+, or Ubuntu 22.04+"
+msgstr "**OS:** Windows 10 이상, macOS 10.14 이상, 또는 Ubuntu 22.04 이상"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:80
 msgid "**CPU:** Dual-core processor (2.0 GHz+)"

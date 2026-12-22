@@ -8,7 +8,8 @@ System Requirements
 
 **Minimum Requirements**:
 
-- **Operating System**: Windows 10/11, macOS 10.14+, or Linux (Ubuntu 20.04+, Fedora 34+)
+- **Operating System**: Windows 10/11, macOS 10.14+, or Linux (Ubuntu 22.04+,
+  Debian 12+, Fedora 36+, or another distribution with glibc 2.35 or later)
 - **RAM**: 4 GB (8 GB recommended for large datasets)
 - **Disk Space**: 500 MB for application + space for your data
 - **Display**: 1280x720 resolution (1920x1080 recommended)
@@ -88,6 +89,10 @@ Linux is distributed as an AppImage, which runs without installation.
    If the AppImage does not start, your distribution may be missing FUSE. Either
    install it (``sudo apt-get install libfuse2`` on Ubuntu/Debian) or run the
    AppImage with ``--appimage-extract-and-run``.
+
+   A message that a version of ``GLIBC`` was not found means that your
+   distribution is older than the ones listed above. Versions 0.2.1 and 0.2.2 also
+   fail this way on Ubuntu 24.04 and earlier; use a later release there.
 
 Troubleshooting
 ---------------

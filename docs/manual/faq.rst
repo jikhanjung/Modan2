@@ -171,8 +171,9 @@ Can I backup my data?
 ~~~~~~~~~~~~~~~~~~~~~
 
 **Yes — use Data ▸ Back Up Library.** It writes your whole library to a single
-``.zip`` file: every dataset, object, landmark, variable, image, 3D model and
-saved analysis. Put that file wherever you keep your backups.
+``.zip`` file: every dataset (nested as it was), object, landmark, landmark
+name, curve, variable, image, 3D model and saved analysis. Put that file
+wherever you keep your backups.
 
 Two things make it worth using rather than copying folders by hand:
 
@@ -529,10 +530,12 @@ What is JSON+ZIP export?
 
 **Includes:**
 
-* Landmark coordinates
-* Object metadata and variables
+* Landmark coordinates, and landmark names and descriptions
+* Semi-landmark curves (the curve scheme and every traced curve)
+* Object metadata (names, descriptions, scale) and variables
 * Dataset settings (wireframe, baseline, polygons)
-* Attached images and 3D models (optional)
+* Attached images and 3D models (optional), with the full-resolution original
+  of any image stored downscaled
 
 Analysis results are not included — only a library backup (**Data → Back Up
 Library...**) keeps them.

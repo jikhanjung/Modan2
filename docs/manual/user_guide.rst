@@ -248,17 +248,19 @@ Importing a Dataset Package (JSON+ZIP)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A **JSON+ZIP package** (``.zip``) is Modan2's own complete-backup format: it
-bundles the dataset's metadata, landmark names, curve scheme, variables, and —
-optionally — the image and 3D-model files. Importing one recreates the whole
-dataset, including traced semi-landmark curves and missing landmarks.
+bundles the dataset's metadata, landmark names, curve scheme, variables, object
+descriptions, and — optionally — the image and 3D-model files. Importing one
+recreates the whole dataset, including traced semi-landmark curves and missing
+landmarks.
 
 1. **Data → Import** (``Ctrl+I``)
 2. Click **Open File** and select the ``.zip`` package
 3. Click **"Execute Import"**
 
 Packages are imported inside a transaction and roll back on any error, and
-extraction is hardened against path-traversal ("Zip Slip") archives. Older
-packages (schema 1.1) still import; curves default to empty for those.
+extraction is hardened against path-traversal ("Zip Slip") archives. Packages
+written by older versions still import; what they did not record is left empty
+(curves before schema 1.2, landmark names and object descriptions before 1.4).
 
 Working with Objects
 --------------------
@@ -840,12 +842,13 @@ Select a dataset and choose **Export** (``Ctrl+E``).
    - **TPS**: landmark coordinates in TPS format
    - **X1Y1**: a tab-separated table, one row per object
    - **Morphologika**: Morphologika format (with images and metadata)
-   - **JSON+ZIP**: a complete dataset package (see below)
+   - **JSON+ZIP**: a complete dataset package (see below; the default)
 
-2. Choose the **superimposition** applied on export: **None** (raw coordinates) or
-   **Procrustes** (aligned; the default). For a raw TPS export, traced semi-landmark curves are
-   written under ``CURVES=`` / ``POINTS=`` blocks; a Procrustes export writes the
-   merged aligned landmarks.
+2. Choose the **superimposition** applied on export: **None** (raw coordinates;
+   the default) or **Procrustes** (aligned). It applies to TPS, X1Y1 and
+   Morphologika; a JSON+ZIP package holds the coordinates as stored. For a raw
+   TPS export, traced semi-landmark curves are written under ``CURVES=`` /
+   ``POINTS=`` blocks; a Procrustes export writes the merged aligned landmarks.
 3. Only the objects in the **Export List** are written; move any you want to
    leave out to the **Object List** with ``<``. (A JSON+ZIP package always holds
    the whole dataset.)
@@ -858,12 +861,15 @@ Exporting a Dataset Package (JSON+ZIP)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The **JSON+ZIP** format is Modan2's complete-backup format. It captures the
-dataset metadata, landmark names, curve scheme, variables, landmarks, and traced
-curves in a JSON manifest, and can bundle the image and 3D-model files alongside
-it.
+dataset metadata, landmark names, curve scheme, variables, object descriptions,
+landmarks, and traced curves in a JSON manifest, and can bundle the image and
+3D-model files alongside it.
 
 - Tick **"Include image and model files"** to bundle the media; an **Estimated
   size** figure updates as you change the options.
+- An image stored downscaled (over 2560 pixels on its longer side) is bundled
+  with its full-resolution original, so **Show Original** still works after
+  import.
 - The output is a ``<dataset>_<timestamp>.zip`` you can archive or share, and
   re-import losslessly on another machine (see `Importing a Dataset Package
   (JSON+ZIP)`_).

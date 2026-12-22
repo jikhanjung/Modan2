@@ -425,11 +425,12 @@ msgstr "데이터를 백업할 수 있나요?"
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:173
 msgid ""
 "**Yes — use Data ▸ Back Up Library.** It writes your whole library to a "
-"single ``.zip`` file: every dataset, object, landmark, variable, image, 3D "
-"model and saved analysis. Put that file wherever you keep your backups."
+"single ``.zip`` file: every dataset (nested as it was), object, landmark, "
+"landmark name, curve, variable, image, 3D model and saved analysis. Put that"
+" file wherever you keep your backups."
 msgstr ""
 "**예 — Data ▸ Back Up Library**\\ (라이브러리 백업)를 쓰십시오. 라이브러리 전체를 ``.zip`` 파일 하나로"
-" 씁니다. 데이터셋, 객체, 랜드마크, 변수, 이미지, 3D 모델, 저장된 분석까지 전부 들어갑니다. 그 파일을 백업을 보관하는 곳에 "
+" 씁니다. 데이터셋(중첩 구조 그대로), 객체, 랜드마크, 랜드마크 이름, 곡선, 변수, 이미지, 3D 모델, 저장된 분석까지 전부 들어갑니다. 그 파일을 백업을 보관하는 곳에 "
 "두면 됩니다."
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:177
@@ -1291,20 +1292,25 @@ msgid "**Includes:**"
 msgstr "**포함 내용:**"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:528
-msgid "Landmark coordinates"
-msgstr "랜드마크 좌표"
+msgid "Landmark coordinates, and landmark names and descriptions"
+msgstr "랜드마크 좌표, 랜드마크 이름과 설명"
+
+msgid "Semi-landmark curves (the curve scheme and every traced curve)"
+msgstr "준랜드마크 곡선 (곡선 구성과 추적한 모든 곡선)"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:529
-msgid "Object metadata and variables"
-msgstr "객체 메타데이터와 변수"
+msgid "Object metadata (names, descriptions, scale) and variables"
+msgstr "객체 메타데이터 (이름, 설명, 축척)와 변수"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:530
 msgid "Dataset settings (wireframe, baseline, polygons)"
 msgstr "데이터셋 설정 (와이어프레임, 베이스라인, 폴리곤)"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:531
-msgid "Attached images and 3D models (optional)"
-msgstr "첨부된 이미지와 3D 모델 (선택)"
+msgid ""
+"Attached images and 3D models (optional), with the full-resolution original "
+"of any image stored downscaled"
+msgstr "첨부된 이미지와 3D 모델 (선택). 축소해서 저장된 이미지는 원본 해상도 파일도 함께 담습니다"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:532
 msgid ""

@@ -10,6 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [0.2.2] - 2026-12-22
+
+This release is about not losing data. Importing a JSON+ZIP package, or
+restoring a library backup, dropped part of each dataset: landmark names,
+object descriptions, and the full-resolution originals of large images, among
+others. Both now keep them.
+
+**If you rely on a library backup or a JSON+ZIP package made with an earlier
+version, make a new one.** The old file does not contain what was dropped, so
+this version cannot restore it from there.
+
 ### Changed
 - **Export now opens with JSON+ZIP and no superimposition selected.** JSON+ZIP
   is the one format that keeps everything, and an export is usually data to

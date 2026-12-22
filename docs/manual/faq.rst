@@ -720,12 +720,12 @@ Can I use Modan2 in a publication?
      year = {2025},
      publisher = {GitHub},
      url = {https://github.com/jikhanjung/Modan2},
-     version = {0.2.1}
+     version = {0.2.2}
    }
 
 **In text:**
 
-"Geometric morphometric analyses were performed using Modan2 v0.2.1 (Jung, 2025), an open-source desktop application for landmark-based shape analysis."
+"Geometric morphometric analyses were performed using Modan2 v0.2.2 (Jung, 2025), an open-source desktop application for landmark-based shape analysis."
 
 Can I extend Modan2 with custom analyses?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

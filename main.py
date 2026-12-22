@@ -7,6 +7,7 @@ Main entry point for the application
 import argparse
 import contextlib
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -227,9 +228,28 @@ def _ask_about_data_directory(problem, splash=None):
     return "continue"
 
 
+def _use_x11_on_linux():
+    """Have Qt and PyOpenGL both talk to the X server, on a Wayland desktop too
+    (through XWayland).
+
+    The viewers need it: QGLWidget and GLUT exist for X11 only. Left to
+    themselves, the two libraries decide separately and can disagree. PyOpenGL
+    picks EGL whenever WAYLAND_DISPLAY is set, although Qt still uses X11 on
+    GNOME, and the packaged build does not even contain PyOpenGL's EGL module, so
+    it did not start. On other desktops Qt picks Wayland.
+
+    Must run before PyQt5 and OpenGL are imported. A choice the user has made in
+    the environment stands, and without an X server there is nothing to choose.
+    """
+    if sys.platform.startswith("linux") and os.environ.get("DISPLAY"):
+        os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+        os.environ.setdefault("PYOPENGL_PLATFORM", "glx")
+
+
 def main():
     """Main application entry point."""
     args = parse_arguments()
+    _use_x11_on_linux()
 
     # Setup logging first
     setup_logging(debug=args.debug, config_path=args.config)

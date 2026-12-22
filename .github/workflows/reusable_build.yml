@@ -273,19 +273,42 @@ jobs:
 
   build-linux:
     runs-on: ubuntu-latest
+    # The AppImage starts only where glibc is at least as new as in here, so this
+    # is the oldest distribution it supports, not the newest one available.
+    # Changing it changes what docs/manual/installation.rst promises.
+    #
+    # A container rather than an older runner label: "ubuntu-latest" moved to
+    # 26.04 between 0.2.0 and 0.2.1 and took the AppImage with it, and GitHub
+    # retires the older labels. See devlog 299.
+    container: ubuntu:22.04
+    defaults:
+      run:
+        shell: bash  # "sh" is the default in a container
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      APPIMAGE_EXTRACT_AND_RUN: 1  # no FUSE in a container
+      # Away from the runner's own tool cache, which is shared with the container:
+      # setup-python would find a Python there that was built for the runner's
+      # Ubuntu and does not start in this one.
+      AGENT_TOOLSDIRECTORY: /opt/container-tools
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-
+      # First, because the image has neither git nor curl. libxkbcommon-x11-0 and
+      # the GL libraries are on the GitHub runners but not in the image.
       - name: Install Linux system dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
+          apt-get update
+          apt-get install -y \
+            binutils \
+            ca-certificates \
+            curl \
+            file \
+            git \
+            xvfb \
+            libegl1 \
+            libgl1 \
+            libgl1-mesa-dri \
+            libglu1-mesa \
+            freeglut3 \
             libxcb-xinerama0 \
             libxcb-icccm4 \
             libxcb-image0 \
@@ -295,23 +318,24 @@ jobs:
             libxcb-xfixes0 \
             libxcb-shape0 \
             libxcb-cursor0 \
-            qt5-qmake \
-            qtbase5-dev \
-            libqt5gui5 \
-            libqt5core5a \
-            libqt5widgets5 \
-            libglut-dev \
-            libglut3.12 \
-            python3-opengl \
-            fuse
+            libxkbcommon-x11-0 \
+            qtbase5-dev
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
 
       - name: Download linuxdeploy and appimagetool
         run: |
-          curl -LO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
-          curl -LO https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+          curl -fLO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -fLO https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x linuxdeploy-x86_64.AppImage appimagetool-x86_64.AppImage
-          sudo mv linuxdeploy-x86_64.AppImage /usr/local/bin/linuxdeploy
-          sudo mv appimagetool-x86_64.AppImage /usr/local/bin/appimagetool
+          mv linuxdeploy-x86_64.AppImage /usr/local/bin/linuxdeploy
+          mv appimagetool-x86_64.AppImage /usr/local/bin/appimagetool
 
       - name: Install Python dependencies
         run: |
@@ -337,7 +361,6 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          sudo apt-get install -y xvfb
           Xvfb :99 -screen 0 1024x768x24 >/tmp/xvfb.log 2>&1 &
           export DISPLAY=:99
           sleep 2
@@ -351,6 +374,9 @@ jobs:
           chmod +x packaging/linux/create_appimage.sh
           packaging/linux/create_appimage.sh v${{ steps.get_version.outputs.VERSION }}-build${{ inputs.build_number }}
 
+      - name: Check which systems the AppImage can run on
+        run: bash packaging/linux/check_glibc.sh dist/Modan2 2.35
+
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v7
         with:
@@ -358,3 +384,52 @@ jobs:
           retention-days: 3
           path: |
             build_linux/Modan2-Linux-v${{ steps.get_version.outputs.VERSION }}-build${{ inputs.build_number }}.AppImage
+
+  # Starts the file users get, on systems other than the one that built it. The
+  # build's own smoke test cannot show what this does: 0.2.2 passed it and did not
+  # start on Ubuntu 24.04, and the first build in the 22.04 container passed it and
+  # clashed with the graphics driver of 24.04. See devlog 299.
+  test-linux:
+    needs: build-linux
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and newest systems the manual promises, and those between.
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'debian:12']
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      APPIMAGE_EXTRACT_AND_RUN: 1  # no FUSE in a container
+    steps:
+      # What a desktop has anyway: a display, a graphics driver and a font. Not
+      # what the AppImage should bring along, or a missing library would not show.
+      - name: Install a display and a graphics driver
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            xvfb libgl1 libglx-mesa0 libgl1-mesa-dri libglu1-mesa libegl1 libfontconfig1 fonts-dejavu-core
+
+      - name: Download the AppImage
+        uses: actions/download-artifact@v8
+        with:
+          name: modan2-linux
+
+      # QT_QPA_PLATFORM is left unset so that the application chooses, as it does
+      # for users. A Wayland session is where it used to choose wrongly.
+      - name: Start it under X11 and in a Wayland session
+        run: |
+          Xvfb :99 -screen 0 1024x768x24 >/tmp/xvfb.log 2>&1 &
+          export DISPLAY=:99
+          sleep 2
+          chmod +x Modan2-Linux-*.AppImage
+          echo "=== X11"
+          XDG_SESSION_TYPE=x11 timeout 120 ./Modan2-Linux-*.AppImage --self-test --no-splash --lang en
+          for desktop in ubuntu:GNOME KDE; do
+            echo "=== Wayland, $desktop"
+            WAYLAND_DISPLAY=wayland-0 XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=$desktop \
+              timeout 120 ./Modan2-Linux-*.AppImage --self-test --no-splash --lang en
+          done

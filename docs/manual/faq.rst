@@ -76,7 +76,7 @@ What are the system requirements?
 
 **Minimum Requirements:**
 
-* **OS:** Windows 10+, macOS 10.14+, or Ubuntu 18.04+
+* **OS:** Windows 10+, macOS 10.14+, or Ubuntu 22.04+
 * **CPU:** Dual-core processor (2.0 GHz+)
 * **RAM:** 4GB minimum
 * **Disk:** 500MB for application + space for datasets

@@ -377,21 +377,6 @@ jobs:
       - name: Check which systems the AppImage can run on
         run: bash packaging/linux/check_glibc.sh dist/Modan2 2.35
 
-      # The file users get, not the folder it was made from, and in the
-      # environment that broke it: on a Wayland desktop (other than GNOME) with
-      # XWayland. QT_QPA_PLATFORM is left unset so that the application chooses.
-      - name: Smoke-test AppImage under a Wayland session
-        env:
-          WAYLAND_DISPLAY: wayland-0
-          XDG_SESSION_TYPE: wayland
-          XDG_CURRENT_DESKTOP: KDE
-        run: |
-          pgrep Xvfb >/dev/null || (Xvfb :99 -screen 0 1024x768x24 >/tmp/xvfb.log 2>&1 &)
-          export DISPLAY=:99
-          sleep 2
-          timeout 120 build_linux/Modan2-Linux-*.AppImage --self-test --no-splash --lang en
-          echo "AppImage smoke test passed (exit $?)"
-
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v7
         with:
@@ -399,3 +384,52 @@ jobs:
           retention-days: 3
           path: |
             build_linux/Modan2-Linux-v${{ steps.get_version.outputs.VERSION }}-build${{ inputs.build_number }}.AppImage
+
+  # Starts the file users get, on systems other than the one that built it. The
+  # build's own smoke test cannot show what this does: 0.2.2 passed it and did not
+  # start on Ubuntu 24.04, and the first build in the 22.04 container passed it and
+  # clashed with the graphics driver of 24.04. See devlog 299.
+  test-linux:
+    needs: build-linux
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and newest systems the manual promises, and those between.
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'debian:12']
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      APPIMAGE_EXTRACT_AND_RUN: 1  # no FUSE in a container
+    steps:
+      # What a desktop has anyway: a display, a graphics driver and a font. Not
+      # what the AppImage should bring along, or a missing library would not show.
+      - name: Install a display and a graphics driver
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            xvfb libgl1 libglx-mesa0 libgl1-mesa-dri libglu1-mesa libegl1 libfontconfig1 fonts-dejavu-core
+
+      - name: Download the AppImage
+        uses: actions/download-artifact@v8
+        with:
+          name: modan2-linux
+
+      # QT_QPA_PLATFORM is left unset so that the application chooses, as it does
+      # for users. A Wayland session is where it used to choose wrongly.
+      - name: Start it under X11 and in a Wayland session
+        run: |
+          Xvfb :99 -screen 0 1024x768x24 >/tmp/xvfb.log 2>&1 &
+          export DISPLAY=:99
+          sleep 2
+          chmod +x Modan2-Linux-*.AppImage
+          echo "=== X11"
+          XDG_SESSION_TYPE=x11 timeout 120 ./Modan2-Linux-*.AppImage --self-test --no-splash --lang en
+          for desktop in ubuntu:GNOME KDE; do
+            echo "=== Wayland, $desktop"
+            WAYLAND_DISPLAY=wayland-0 XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=$desktop \
+              timeout 120 ./Modan2-Linux-*.AppImage --self-test --no-splash --lang en
+          done

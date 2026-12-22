@@ -65,6 +65,19 @@ fi
 # Ensure output directory exists
 mkdir -p "$OUTPUT_DIR"
 
+# Leave out what the graphics driver of the user's system needs as well.
+#
+# The driver comes from that system, but is loaded into our process, where a
+# library that is already loaded is not loaded again: it gets our copy. If ours is
+# the older one, the driver does not load, and Qt exits with "Could not initialize
+# GLX". That is what the libstdc++ of Ubuntu 22.04 did on 24.04.
+#
+# All of these are on AppImage's list of libraries to expect on every desktop:
+# https://github.com/AppImageCommunity/pkg2appimage/blob/master/excludelist
+for lib in libstdc++.so.6 libgcc_s.so.1 libX11.so.6 libX11-xcb.so.1 libexpat.so.1 libz.so.1; do
+  rm -fv "${APP_DIR}/_internal/${lib}"
+done
+
 # Run linuxdeploy
 # --appdir: Path to the AppDir (PyInstaller bundle)
 # --output appimage: Specify AppImage output format

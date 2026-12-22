@@ -39,10 +39,11 @@ msgstr "**최소 요구사항**:"
 
 #: ../../installation.rst:11
 msgid ""
-"**Operating System**: Windows 10/11, macOS 10.14+, or Linux (Ubuntu 20.04+, "
-"Fedora 34+)"
+"**Operating System**: Windows 10/11, macOS 10.14+, or Linux (Ubuntu 22.04+, "
+"Debian 12+, Fedora 36+, or another distribution with glibc 2.35 or later)"
 msgstr ""
-"**운영체제**: Windows 10/11, macOS 10.14+, 또는 Linux (Ubuntu 20.04+, Fedora 34+)"
+"**운영체제**: Windows 10/11, macOS 10.14+, 또는 Linux (Ubuntu 22.04+, Debian 12+, Fedora 36+, 그 밖에 "
+"glibc 2.35 이상인 배포판)"
 
 #: ../../installation.rst:12
 msgid "**RAM**: 4 GB (8 GB recommended for large datasets)"
@@ -205,6 +206,14 @@ msgstr ""
 "AppImage가 실행되지 않는다면 배포판에 FUSE가 없을 수 있습니다. FUSE를 설치하거나(Ubuntu/Debian에서는 "
 "``sudo apt-get install libfuse2``), AppImage를 ``--appimage-extract-and-run``"
 " 옵션과 함께 실행하세요."
+
+msgid ""
+"A message that a version of ``GLIBC`` was not found means that your "
+"distribution is older than the ones listed above. Versions 0.2.1 and 0.2.2 "
+"also fail this way on Ubuntu 24.04 and earlier; use a later release there."
+msgstr ""
+"``GLIBC`` 의 특정 버전을 찾을 수 없다는 메시지가 나오면 배포판이 위에 적힌 것보다 오래된 것입니다. 0.2.1과 0.2.2는 Ubuntu "
+"24.04 이하에서도 이렇게 실패하므로, 그런 경우 이후 릴리스를 사용하세요."
 
 #: ../../installation.rst:93
 msgid "Troubleshooting"

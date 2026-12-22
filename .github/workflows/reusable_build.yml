@@ -287,6 +287,10 @@ jobs:
     env:
       DEBIAN_FRONTEND: noninteractive
       APPIMAGE_EXTRACT_AND_RUN: 1  # no FUSE in a container
+      # Away from the runner's own tool cache, which is shared with the container:
+      # setup-python would find a Python there that was built for the runner's
+      # Ubuntu and does not start in this one.
+      AGENT_TOOLSDIRECTORY: /opt/container-tools
     steps:
       # First, because the image has neither git nor curl. libxkbcommon-x11-0 and
       # the GL libraries are on the GitHub runners but not in the image.

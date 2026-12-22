@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   This works from this version onwards: 0.2.2 and earlier have to be updated by
   hand once more.
 
+### Fixed
+- **The Linux AppImage starts again on Ubuntu 22.04 and 24.04**, and on other
+  distributions with glibc 2.35 or later. 0.2.1 and 0.2.2 needed glibc 2.43, so
+  they ran only on the very newest ones.
+- **The Linux AppImage starts on Wayland desktops.** It chose a graphics
+  interface that the package does not contain. It now runs through XWayland.
+
 
 ## [0.2.2] - 2026-12-22
 

@@ -107,7 +107,7 @@ class TestFindUpdate:
             {"name": "Modan2-Windows-Portable-v0.2.0-build1.zip", "browser_download_url": "portable"},
             {"name": "Modan2-Windows-Installer-v0.2.0-build1.zip", "browser_download_url": "installer"},
         ]
-        assert mu_update.platform_asset(assets, "win32") == ("Modan2-Windows-Installer-v0.2.0-build1.zip", "installer")
+        assert mu_update.platform_asset(assets, "win32")["browser_download_url"] == "installer"
 
 
 class _Response(io.BytesIO):

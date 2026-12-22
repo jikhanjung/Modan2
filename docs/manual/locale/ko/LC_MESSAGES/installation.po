@@ -408,9 +408,17 @@ msgstr "Modan2 업데이트"
 
 #: ../../installation.rst:194
 msgid ""
-"Download the package for the new release and install it the same way as "
-"before:"
-msgstr "새 릴리스의 패키지를 내려받아 이전과 같은 방법으로 설치합니다:"
+"From the first release after 0.2.2, Modan2 tells you when a new version is "
+"out and can install it for you; see *Checking for Updates* in "
+":doc:`user_guide`."
+msgstr ""
+"0.2.2 다음 릴리스부터는 새 버전이 나오면 Modan2가 알려주고 설치까지 할 수 있습니다. :doc:`user_guide` 의 *업데이트 "
+"확인* 을 참조하세요."
+
+msgid ""
+"To update by hand, or from 0.2.2 and earlier, download the package for the "
+"new release and install it the same way as before:"
+msgstr "직접 업데이트하거나 0.2.2 이하에서 업데이트할 때는, 새 릴리스의 패키지를 내려받아 이전과 같은 방법으로 설치합니다:"
 
 #: ../../installation.rst:196
 msgid "**Windows**: run the new installer; it replaces the old version."

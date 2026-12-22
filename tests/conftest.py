@@ -242,6 +242,8 @@ def _no_network_update_check(monkeypatch):
         raise OSError("network disabled in tests")
 
     monkeypatch.setattr(MdUpdate, "fetch_releases", _offline)
+    # Every request, downloads included, goes through this one.
+    monkeypatch.setattr(MdUpdate, "_open_url", _offline)
 
 
 @pytest.fixture(autouse=True, scope="session")

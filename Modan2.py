@@ -28,6 +28,7 @@ from PyQt5.QtCore import (
     QSize,
     QSortFilterProxyModel,
     Qt,
+    QTimer,
     pyqtSignal,
     pyqtSlot,
 )
@@ -55,6 +56,7 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
+import MdModel
 import MdUpdate
 import MdUtils as mu
 from dialogs import (
@@ -67,6 +69,7 @@ from dialogs import (
     ObjectDialog,
     PreferencesDialog,
     ProgressDialog,
+    UpdateDialog,
 )
 from MdConstants import ICONS as ICON_CONSTANTS
 from MdConstants import MODE
@@ -127,6 +130,10 @@ class SettingsWrapper:
             # resolved path, so a user who never chose one is not pinned to
             # whatever the default happened to be when they first launched.
             "Data/Directory": ("data", "directory"),
+            # Updates
+            "Update/CheckAutomatically": ("update", "check_automatically"),
+            "Update/LastCheck": ("update", "last_check"),
+            "Update/SkippedVersion": ("update", "skipped_version"),
             # UI settings
             "ToolbarIconSize": ("ui", "toolbar_icon_size"),
             "PlotSize": ("ui", "plot_size"),
@@ -853,7 +860,21 @@ class ModanMainWindow(QMainWindow):
         msg.setIcon(QMessageBox.Information)
         msg.setTextFormat(Qt.RichText)
         msg.setText(self._about_text(update_status))
+        # Spelled out because a second button may join it (_add_update_button),
+        # and with two buttons Qt no longer guesses which one Escape means.
+        msg.setStandardButtons(QMessageBox.Ok)
+        msg.setDefaultButton(QMessageBox.Ok)
+        msg.setEscapeButton(QMessageBox.Ok)
         return msg
+
+    def _add_update_button(self, box):
+        """Give the About box an "Update..." button if there is an update that
+        this copy of Modan2 can install by itself."""
+        kind, info = getattr(self, "_update_result", None) or (None, None)
+        if kind != "update" or not info["asset_url"] or MdUpdate.install_method() is None:
+            return
+        if getattr(self, "_about_update_button", None) is None:
+            self._about_update_button = box.addButton(self.tr("Update..."), QMessageBox.ActionRole)
 
     def _about_text(self, update_status=None):
         update_line = f"{update_status}<br><br>" if update_status else ""
@@ -897,16 +918,20 @@ class ModanMainWindow(QMainWindow):
         )
 
     def _start_update_check(self):
-        """Ask GitHub for a newer release on a background thread, once per session.
+        """Ask GitHub for a newer release on a background thread, once per session
+        (again, though, if the last attempt could not reach GitHub).
 
         A daemon thread rather than a QThread: a slow or dead network must not
         hold up the About box, nor keep the application from quitting (a QThread
         still running at exit aborts the process). The answer is delivered to
         the GUI thread through a queued signal.
         """
-        if getattr(self, "_update_result", None) is not None or getattr(self, "_update_checking", False):
+        if getattr(self, "_update_checking", False):
+            return
+        if (getattr(self, "_update_result", None) or ("error", None))[0] != "error":
             return
         self._update_checking = True
+        self._update_result = None
         if getattr(self, "_update_signals", None) is None:
             self._update_signals = _UpdateCheckSignals()
             self._update_signals.done.connect(self._on_update_check_done)
@@ -927,20 +952,140 @@ class ModanMainWindow(QMainWindow):
     def _on_update_check_done(self, result):
         self._update_checking = False
         self._update_result = result
+        kind, info = result
+        if kind != "error":
+            now = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
+            self.m_app.settings.setValue("Update/LastCheck", now)
         box = getattr(self, "_about_box", None)
         if box is not None:
             box.setText(self._about_text(self.update_status_html(result)))
+            self._add_update_button(box)
+        if (
+            kind == "update"
+            and getattr(self, "_offer_update_when_found", False)
+            and info["version"] != self.m_app.settings.value("Update/SkippedVersion", "")
+        ):
+            self._offer_update_when_idle(info)
+
+    def start_automatic_update_check(self):
+        """The once-a-day check after launch. Called by ``main.py``, not by the
+        constructor, so a window made by a test or by ``--self-test`` stays off
+        the network.
+
+        Only for released builds: a source checkout is updated with git. Finding
+        nothing, or not reaching GitHub, is not reported.
+        """
+        threading.Thread(target=MdUpdate.clean_up, name="update-cleanup", daemon=True).start()
+        settings = self.m_app.settings
+        if not MdUpdate.is_packaged() or not mu.value_to_bool(settings.value("Update/CheckAutomatically", True)):
+            return
+        if not MdUpdate.is_check_due(settings.value("Update/LastCheck", "")):
+            return
+        self._offer_update_when_found = True
+        self._start_update_check()
+
+    def _offer_update_when_idle(self, info):
+        """Offer the update once nothing else is waiting for the user, rather
+        than on top of a dialog they are working in."""
+        self._offer_update_when_found = False
+        if not self.isVisible():
+            return
+        if QApplication.activeModalWidget() or QApplication.activePopupWidget():
+            QTimer.singleShot(2000, lambda: self._offer_update_when_idle(info))
+            return
+        if info["version"] != getattr(self, "_update_offered", None):
+            self.offer_update(info)
+
+    @guard_slot("Failed to update")
+    def offer_update(self, info):
+        """Show the update dialog and act on the answer."""
+        self._update_offered = info["version"]
+        dialog = UpdateDialog(self, info, mu.PROGRAM_VERSION)
+        dialog.exec_()
+        prepared = dialog.prepared
+        if dialog.skipped:
+            self.m_app.settings.setValue("Update/SkippedVersion", info["version"])
+        dialog.deleteLater()
+        if prepared is None:
+            return
+
+        if prepared.method == MdUpdate.DISK_IMAGE:
+            try:
+                MdUpdate.install(prepared)
+            except OSError as e:
+                logger.error("Update: could not open the disk image: %s", e)
+            QMessageBox.information(
+                self,
+                self.tr("Modan2 Update"),
+                self.tr(
+                    "The new version has been downloaded:\n{}\n\n"
+                    "Quit Modan2, then drag the new Modan2 from the disk image to your Applications folder."
+                ).format(prepared.path),
+            )
+            return
+
+        # Installed by install_pending_update() once the event loop has ended.
+        self._pending_update = prepared
+        if not self._close_everything():
+            self._pending_update = None
+            MdUpdate.discard(prepared)
+
+    def _close_everything(self):
+        """Close every window for an update; ``False`` if one has to stay open."""
+        if self.data_changed:
+            ret = QMessageBox.warning(
+                self,
+                self.tr("Warning"),
+                self.tr("Data has been changed. Do you want to save?"),
+                QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel,
+            )
+            if ret == QMessageBox.Cancel:
+                return False
+            if ret == QMessageBox.Yes:
+                self.on_btnSaveChanges_clicked()
+                if self.data_changed:
+                    return False  # saving failed, and has said so
+        # The main window goes last: it is the one to come back to.
+        for window in QApplication.topLevelWidgets():
+            if window is not self and window.isVisible() and not window.close():
+                return False
+        return self.close()
+
+    def install_pending_update(self, arguments=()):
+        """Install the update the user accepted, if any. ``main.py`` calls this
+        after the event loop has ended, as the last thing before exiting."""
+        prepared, self._pending_update = getattr(self, "_pending_update", None), None
+        if prepared is None:
+            return
+        try:
+            # The new version may open the library before this process is gone.
+            MdModel.gDatabase.close()
+            MdUpdate.install(prepared, arguments)
+        except Exception as e:
+            logger.exception("Update: installation failed")
+            QMessageBox.critical(
+                None,
+                self.tr("Modan2 Update"),
+                self.tr("The update could not be installed. Your installed version is unchanged.") + f"\n\n{e}",
+            )
 
     @pyqtSlot()
     def on_action_about_triggered(self):
         self._start_update_check()
         msg = self.build_about_message(self.update_status_html(getattr(self, "_update_result", None)))
         self._about_box = msg
+        self._about_update_button = None
+        self._add_update_button(msg)
         try:
             msg.exec_()
+            button = self._about_update_button
+            update_requested = button is not None and msg.clickedButton() is button
         finally:
             self._about_box = None
+            self._about_update_button = None
             msg.deleteLater()
+        if update_requested:
+            self.offer_update(self._update_result[1])
 
     @pyqtSlot()
     def on_action_analyze_dataset_triggered(self):

@@ -18,19 +18,44 @@ See :doc:`installation` for how to obtain each package.
 Checking for Updates
 ~~~~~~~~~~~~~~~~~~~~
 
-Open **Help → About** (``F1``). Modan2 asks GitHub whether a newer release has
-been published and, if there is one, shows its version with a link to the
-installer for your system and to its release notes. Nothing is downloaded or
-installed automatically, and Modan2 contacts GitHub only when you open this box
-(once per session).
+Modan2 asks GitHub once a day, shortly after it starts, whether a newer release
+has been published, and tells you if there is one. You then choose:
+
+- **Update Now**: Modan2 downloads the new version and installs it.
+- **Later**: you are asked again another day.
+- **Skip This Version**: you are not asked again until a newer one appears.
+
+Nothing is downloaded until you choose **Update Now**, and a download is
+installed only if its checksum matches the one published for that release. What
+happens next depends on your system:
+
+- **Windows**: Modan2 closes, the installer runs without asking anything, and
+  the new version starts. If you have a second Modan2 window open, close it
+  first.
+- **Linux**: Modan2 first makes sure that the new version starts on your
+  computer. It then closes, the AppImage file is replaced by the new one under
+  the same name, and the new version starts.
+- **macOS**: the disk image opens. Quit Modan2 and drag the new ``Modan2.app``
+  to Applications.
+
+If this copy of Modan2 cannot update itself — an AppImage in a folder you cannot
+write to, for example — you are given the download page instead.
+
+To check at any time, open **Help → About** (``F1``), which also links the
+installer and the release notes. To turn the daily check off, clear **Updates**
+in **Edit → Preferences**; Modan2 then contacts GitHub only when you open the
+About box.
+
+Which versions you are offered depends on the one you run:
 
 - Running a **beta or other pre-release**, you are offered later builds of the
   same version (e.g. 0.2.0-beta.6 or 0.2.0-rc.1 after 0.2.0-beta.5) and any
   newer stable release — not test builds of the next version.
 - Running a **stable** release, you are offered newer stable releases only.
 
-If the check fails (no internet, or a network that blocks the request), the box
-says so and links the releases page instead. On a network that inspects secure
+If the check fails (no internet, or a network that blocks the request), the
+About box says so and links the releases page instead; the daily check says
+nothing and tries again the next time Modan2 starts. On a network that inspects secure
 connections with its own certificate, the check trusts the certificates your
 operating system trusts, as your browser does.
 
@@ -917,6 +942,7 @@ General
 - **Language**: English or Korean, applied immediately
 - **Data folder**: where the whole library lives (**Browse...** / **Reset**); see
   :doc:`faq`
+- **Updates**: check for a new version once a day (see *Checking for Updates* above)
 - **Remember Geometry**: restore window size/position between sessions (Yes/No)
 - **Toolbar Icon Size**: Small / Medium / Large
 

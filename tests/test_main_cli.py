@@ -6,6 +6,8 @@ renames or drops the flag, this fails in unit tests instead of only surfacing as
 a red build job.
 """
 
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,3 +36,18 @@ def test_self_test_flag_parses(monkeypatch):
 def test_lang_choices(monkeypatch):
     assert _parse(["--lang", "ko"], monkeypatch).lang == "ko"
     assert _parse([], monkeypatch).lang == "en"  # default
+
+
+def test_a_failed_self_test_exits_instead_of_waiting(tmp_path):
+    """An error dialog would wait forever for someone to close it."""
+    not_a_folder = tmp_path / "file"
+    not_a_folder.touch()
+    home = {name: str(tmp_path) for name in ("HOME", "USERPROFILE", "LOCALAPPDATA", "XDG_CONFIG_HOME")}
+    result = subprocess.run(
+        [sys.executable, "main.py", "--self-test", "--no-splash", "--db", str(not_a_folder / "Modan2.db")],
+        cwd=PROJECT_ROOT,
+        env=os.environ | home | {"QT_QPA_PLATFORM": "offscreen"},
+        capture_output=True,
+        timeout=60,
+    )
+    assert result.returncode == 1, result.stderr.decode(errors="replace")[-2000:]

@@ -198,8 +198,8 @@ If all steps complete without errors, your installation is successful!
 Updating Modan2
 ---------------
 
-From the first release after 0.2.2, Modan2 tells you when a new version is out
-and can install it for you; see *Checking for Updates* in :doc:`user_guide`.
+From version 0.2.3 on, Modan2 tells you when a newer version is out and can
+install it for you; see *Checking for Updates* in :doc:`user_guide`.
 
 To update by hand, or from 0.2.2 and earlier, download the package for the new
 release and install it the same way as before:

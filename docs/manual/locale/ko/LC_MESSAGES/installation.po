@@ -417,11 +417,10 @@ msgstr "Modan2 업데이트"
 
 #: ../../installation.rst:194
 msgid ""
-"From the first release after 0.2.2, Modan2 tells you when a new version is "
-"out and can install it for you; see *Checking for Updates* in "
-":doc:`user_guide`."
+"From version 0.2.3 on, Modan2 tells you when a newer version is out and can "
+"install it for you; see *Checking for Updates* in :doc:`user_guide`."
 msgstr ""
-"0.2.2 다음 릴리스부터는 새 버전이 나오면 Modan2가 알려주고 설치까지 할 수 있습니다. :doc:`user_guide` 의 *업데이트 "
+"0.2.3부터는 새 버전이 나오면 Modan2가 알려주고 설치까지 할 수 있습니다. :doc:`user_guide` 의 *업데이트 "
 "확인* 을 참조하세요."
 
 msgid ""

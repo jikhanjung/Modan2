@@ -1721,11 +1721,11 @@ msgstr "**본문 예시:**"
 
 #: ../../../../../../mnt/d/projects/Modan2/docs/manual/faq.rst:718
 msgid ""
-"\"Geometric morphometric analyses were performed using Modan2 v0.2.2 "
+"\"Geometric morphometric analyses were performed using Modan2 v0.2.3 "
 "(Jung, 2025), an open-source desktop application for landmark-based shape "
 "analysis.\""
 msgstr ""
-"\"Geometric morphometric analyses were performed using Modan2 v0.2.2 "
+"\"Geometric morphometric analyses were performed using Modan2 v0.2.3 "
 "(Jung, 2025), an open-source desktop application for landmark-based shape "
 "analysis.\""
 

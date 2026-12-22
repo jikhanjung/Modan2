@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-22
+
+Modan2 can now update itself, and the Linux AppImage starts again on Ubuntu 22.04
+and 24.04, where 0.2.1 and 0.2.2 did not.
+
+**Install this version by hand, as before.** Updates are offered from here on;
+0.2.2 and earlier cannot install this one for you.
+
 ### Added
 - **A dataset exported as JSON+ZIP can be dropped anywhere in the main window.**
   The Import dialog opens with it chosen. Before, only the dataset tree took it.
@@ -21,9 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   accept, and a download that does not match the checksum published for the
   release is not installed. **Help → About** has the same offer, and the daily
   check can be turned off with *Check for updates* in Preferences.
-
-  This works from this version onwards: 0.2.2 and earlier have to be updated by
-  hand once more.
 
 ### Fixed
 - **The Linux AppImage starts again on Ubuntu 22.04 and 24.04**, and on other

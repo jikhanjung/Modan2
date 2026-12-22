@@ -56,6 +56,9 @@ def dialog(qtbot, dataset):
     dlg = ExportDatasetDialog(None)
     qtbot.addWidget(dlg)
     dlg.set_dataset(dataset)
+    # The object lists apply to the file formats, not to the JSON+ZIP package
+    # the dialog opens with.
+    dlg.rbTPS.setChecked(True)
     dlg.rbNone.setChecked(True)
     return dlg
 

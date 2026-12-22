@@ -146,15 +146,16 @@ class ExportDatasetDialog(BaseDialog):
         # Export format options
         self.lblExport = QLabel(self.tr("Export Format"))
         self.rbTPS = QRadioButton("TPS")
-        self.rbTPS.setChecked(True)
         self.rbTPS.clicked.connect(self.on_rbTPS_clicked)
         self.rbX1Y1 = QRadioButton("X1Y1")
         self.rbX1Y1.clicked.connect(self.on_rbX1Y1_clicked)
         self.rbMorphologika = QRadioButton("Morphologika")
         self.rbMorphologika.clicked.connect(self.on_rbMorphologika_clicked)
 
-        # JSON+ZIP option
+        # JSON+ZIP option: the default, as the one format that keeps everything
+        # (landmark names, curves, descriptions, images).
         self.rbJSONZip = QRadioButton("JSON+ZIP")
+        self.rbJSONZip.setChecked(True)
         self.rbJSONZip.clicked.connect(self.on_rbJSONZip_clicked)
         self.chkIncludeFiles = QCheckBox(self.tr("Include image and model files"))
         self.chkIncludeFiles.setChecked(True)
@@ -166,11 +167,13 @@ class ExportDatasetDialog(BaseDialog):
         self.lblSuperimposition = QLabel(self.tr("Superimposition"))
         self.rbProcrustes = QRadioButton(self.tr("Procrustes"))
         self.rbProcrustes.clicked.connect(self.on_rbProcrustes_clicked)
-        self.rbProcrustes.setChecked(True)
         self.rbBookstein = QRadioButton(self.tr("Bookstein"))
         self.rbBookstein.clicked.connect(self.on_rbBookstein_clicked)
         self.rbBookstein.setEnabled(False)
+        # Raw coordinates by default: an export is usually data to work on, and
+        # only a raw TPS export can carry the traced curves.
         self.rbNone = QRadioButton(self.tr("None"))
+        self.rbNone.setChecked(True)
         self.rbNone.clicked.connect(self.on_rbNone_clicked)
 
     def _create_layout(self):
@@ -217,6 +220,7 @@ class ExportDatasetDialog(BaseDialog):
         self.button_group3.addButton(self.rbNone)
         self.button_group3.addButton(self.rbProcrustes)
         self.button_group3.addButton(self.rbBookstein)
+        self.on_export_format_changed()
 
         # Main layout
         self.layout = QVBoxLayout()
@@ -259,6 +263,8 @@ class ExportDatasetDialog(BaseDialog):
             # Names need not be unique; the id is what the export filters on.
             item.setData(Qt.UserRole, obj.id)
             self.lstExportList.addItem(item)
+        if self.rbJSONZip.isChecked():
+            self.update_estimated_size()
 
     # Radio button handlers
     def on_rbProcrustes_clicked(self):
@@ -288,10 +294,19 @@ class ExportDatasetDialog(BaseDialog):
         self.update_estimated_size()
 
     def on_export_format_changed(self, *_):
-        """A JSON+ZIP package is the whole dataset, so the object lists only
-        apply to the other formats; the file option only to JSON+ZIP."""
+        """A JSON+ZIP package is the whole dataset as stored, so the object
+        lists and the superimposition only apply to the other formats; the file
+        option only to JSON+ZIP. (Bookstein is never offered.)"""
         package = self.rbJSONZip.isChecked()
-        for widget in (self.lstObjectList, self.lstExportList, self.btnMoveRight, self.btnMoveLeft):
+        for widget in (
+            self.lstObjectList,
+            self.lstExportList,
+            self.btnMoveRight,
+            self.btnMoveLeft,
+            self.lblSuperimposition,
+            self.rbNone,
+            self.rbProcrustes,
+        ):
             widget.setEnabled(not package)
         self.chkIncludeFiles.setEnabled(package)
 
@@ -443,8 +458,6 @@ class ExportDatasetDialog(BaseDialog):
         label_values = "[labels]" + NEWLINE + "\t".join(self.dataset.variablename_list) + NEWLINE
         label_values += "[labelvalues]" + NEWLINE
         rawpoint_values = "[rawpoints]" + NEWLINE
-        image_values = "[images]" + NEWLINE
-        ppmm_values = "[pixelspermm]" + NEWLINE
         name_values = "[names]" + NEWLINE
 
         for mo in self.ds_ops.object_list:
@@ -469,26 +482,22 @@ class ExportDatasetDialog(BaseDialog):
             for polygon in self.dataset.polygon_list:
                 result_str += "\t".join([str(v) for v in polygon]) + NEWLINE
 
-        for obj_ops in self.ds_ops.object_list:
-            obj = MdObject.get_by_id(obj_ops.id)
-            if obj.has_image():
+        # [images] and [pixelspermm] hold one line per individual, matched to
+        # [names] by position, so each is written only when every object has a
+        # value: a partial list would give images and scales to the wrong
+        # specimens. (An object without one used to wipe the section written so
+        # far, leaving its remaining lines under the previous header.)
+        objects = [MdObject.get_by_id(obj_ops.id) for obj_ops in self.ds_ops.object_list]
+        if objects and all(obj.has_image() for obj in objects):
+            result_str += "[images]" + NEWLINE
+            for obj in objects:
                 img = obj.get_image()
-                image_values += obj.get_name() + "." + img.get_file_path().split(".")[-1] + NEWLINE
-                old_filepath = img.get_file_path()
-                new_image_path = os.path.join(
-                    os.path.dirname(filename), obj.get_name() + "." + img.get_file_path().split(".")[-1]
-                )
-                shutil.copyfile(old_filepath, new_image_path)
-            else:
-                image_values = "" + NEWLINE
-
-            if obj.pixels_per_mm is not None and obj.pixels_per_mm > 0:
-                ppmm_values += str(obj.pixels_per_mm) + NEWLINE
-            else:
-                ppmm_values = "" + NEWLINE
-
-        result_str += image_values
-        result_str += ppmm_values
+                image_name = obj.get_name() + "." + img.get_file_path().split(".")[-1]
+                result_str += image_name + NEWLINE
+                shutil.copyfile(img.get_file_path(), os.path.join(os.path.dirname(filename), image_name))
+        if objects and all(obj.pixels_per_mm is not None and obj.pixels_per_mm > 0 for obj in objects):
+            result_str += "[pixelspermm]" + NEWLINE
+            result_str += "".join(str(obj.pixels_per_mm) + NEWLINE for obj in objects)
 
         with open(filename, "w", encoding="utf-8") as f:
             f.write(result_str)

@@ -10,6 +10,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Export now opens with JSON+ZIP and no superimposition selected.** JSON+ZIP
+  is the one format that keeps everything, and an export is usually data to
+  work on rather than aligned shapes. While JSON+ZIP is selected, the
+  superimposition choice is disabled, as the object lists already were: a
+  package always holds the whole dataset as stored.
+
+### Fixed
+- **JSON+ZIP packages, and so library backups, lost part of a dataset.**
+  Importing one, or restoring a backup, now brings back what they used to drop:
+  - the landmark names and descriptions;
+  - each object's description;
+  - the full-resolution original of an image stored downscaled (over 2560
+    pixels), so *Show Original* still works;
+  - when the dataset and its objects were created and last changed, and each
+    image's original file name, date, checksum and EXIF date;
+  - in a library backup, saved analyses' CVA classification accuracy, and
+    which datasets are nested under which.
+
+  Semi-landmark curves were already kept. Packages and backups made by earlier
+  versions still import: they cannot restore what they do not contain.
+- **A Morphologika export could put image names and scales in the wrong
+  section.** If an object without an image came before objects with one, the
+  file lost its `[images]` heading and the remaining image names were written
+  under the section before it; scales (`[pixelspermm]`) did the same. Each list
+  is now written only when every object has a value, since the format matches
+  them to specimens by position.
+
 
 ## [0.2.1] - 2026-12-21
 

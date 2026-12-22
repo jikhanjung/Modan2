@@ -111,14 +111,35 @@ class TestExportDatasetDialogInitialization:
         # Object list should be empty initially (all in export list)
         assert dialog.lstObjectList.count() == 0
 
-        # TPS should be default format
-        assert dialog.rbTPS.isChecked()
+        # JSON+ZIP is the default format: the one that keeps everything
+        assert dialog.rbJSONZip.isChecked()
 
-        # Procrustes should be default superimposition
-        assert dialog.rbProcrustes.isChecked()
+        # No superimposition by default: raw coordinates
+        assert dialog.rbNone.isChecked()
 
-        # Include files checkbox should be disabled for non-ZIP formats
-        assert not dialog.chkIncludeFiles.isEnabled()
+        # The package is the whole dataset as stored, so its file option is
+        # offered and the object lists and superimposition are not
+        assert dialog.chkIncludeFiles.isEnabled()
+        assert not dialog.lstExportList.isEnabled()
+        assert not dialog.rbNone.isEnabled()
+        assert not dialog.rbProcrustes.isEnabled()
+
+    @patch("MdUtils.estimate_package_size", return_value=2048)
+    def test_estimated_size_is_shown_on_open(self, mock_estimate, qtbot, mock_parent, mock_dataset):
+        """The package is the default, so its size is shown without clicking it."""
+        dlg = ExportDatasetDialog(mock_parent)
+        qtbot.addWidget(dlg)
+        dlg.set_dataset(mock_dataset)
+        assert "2.0 KB" in dlg.lblEstimatedSize.text()
+
+    def test_superimposition_follows_the_format(self, dialog):
+        dialog.rbTPS.setChecked(True)
+        assert dialog.rbNone.isEnabled() and dialog.rbProcrustes.isEnabled()
+        assert dialog.rbNone.isChecked()
+        assert not dialog.rbBookstein.isEnabled()
+        dialog.rbJSONZip.setChecked(True)
+        assert not dialog.rbNone.isEnabled() and not dialog.rbProcrustes.isEnabled()
+        assert not dialog.rbBookstein.isEnabled()
 
     def test_format_button_group(self, dialog):
         """Test that format buttons form exclusive group."""
@@ -393,6 +414,7 @@ class TestExportDatasetDialogButtons:
         """Test that export button triggers export process."""
         # Mock file dialog
         mock_file_dialog.return_value = ("/tmp/test.tps", "")
+        dialog.rbTPS.setChecked(True)
 
         # Click export button
         qtbot.mouseClick(dialog.btnExport, Qt.LeftButton)

@@ -1279,8 +1279,13 @@ def serialize_dataset_to_json(dataset_id: int, include_files: bool = True, inclu
             and would multiply the size of a package whose purpose is to hand a
             dataset to someone else; a backup is not allowed to be lossy.
 
+    Schema 1.4 adds the dataset's landmark names, each object's description,
+    full timestamps for the dataset and its objects, and the archived
+    full-resolution original of a downscaled image (``files.image_original``).
+    Readers of older schemas ignore these keys.
+
     Returns:
-        dict representing the JSON schema (v1.3)
+        dict representing the JSON schema (v1.4)
     """
     from MdModel import MdAnalysis, MdDataset, MdObject
 
@@ -1322,7 +1327,15 @@ def serialize_dataset_to_json(dataset_id: int, include_files: bool = True, inclu
                     "last_modified": datetime.fromtimestamp(img.file_modified).astimezone().isoformat()
                     if img.file_modified
                     else None,
+                    "exif_datetime": str(img.exifdatetime) if img.exifdatetime else None,
                 }
+                # An image over IMAGE_MAX_DIM is stored as a downscaled working
+                # copy, with the pristine original archived beside it. The
+                # landmarks are on the working copy, so that stays the image;
+                # the original travels too, or it would be lost for good.
+                if img.has_archived_original():
+                    name = f"{obj.id}.{img_ext}" if img_ext else str(obj.id)
+                    files_meta["image_original"] = {"path": f"images/originals/{name}"}
             # model
             if obj.has_threed_model():
                 mdl = obj.get_threed_model()
@@ -1347,8 +1360,12 @@ def serialize_dataset_to_json(dataset_id: int, include_files: bool = True, inclu
             {
                 "id": obj.id,
                 "name": obj.object_name,
+                "description": obj.object_desc,
                 "sequence": obj.sequence,
                 "created_date": obj.created_at.date().isoformat() if obj.created_at else None,
+                # Full timestamps (schema 1.4); the dates above stay for older readers.
+                "created_at": _timestamp_to_manifest(obj.created_at),
+                "modified_at": _timestamp_to_manifest(obj.modified_at),
                 "pixels_per_mm": obj.pixels_per_mm,
                 "landmarks": lms,
                 "variables": variables,
@@ -1376,6 +1393,8 @@ def serialize_dataset_to_json(dataset_id: int, include_files: bool = True, inclu
         "dimension": dataset.dimension,
         "created_date": dataset.created_at.date().isoformat() if dataset.created_at else None,
         "modified_date": dataset.modified_at.date().isoformat() if dataset.modified_at else None,
+        "created_at": _timestamp_to_manifest(dataset.created_at),
+        "modified_at": _timestamp_to_manifest(dataset.modified_at),
         "variables": vars_list or [],
         "landmark_count": lm_count,
         "object_count": len(objects_json),
@@ -1385,10 +1404,12 @@ def serialize_dataset_to_json(dataset_id: int, include_files: bool = True, inclu
         # Semi-landmark curve scheme (schema 1.2): how many semi-landmarks each
         # curve carries and where its block starts. Shared by every object.
         "curve_config": dataset.get_curve_config() or [],
+        # Per-landmark name and description (schema 1.4), by landmark index.
+        "landmark_names": dataset.get_landmark_names(),
     }
 
     package = {
-        "format_version": "1.3",
+        "format_version": "1.4",
         "export_info": export_info,
         "dataset": dataset_json,
         "objects": objects_json,
@@ -1421,11 +1442,47 @@ ANALYSIS_FIELDS = (
     "cva_analysis_result_json",
     "cva_rotation_matrix_json",
     "cva_eigenvalues_json",
+    "cva_accuracy_json",
     "manova_group_by",
     "manova_analysis_result_json",
     "chart_settings_json",
     "curve_config_json",
 )
+
+
+def _timestamp_to_manifest(value):
+    """A model timestamp as ISO 8601 text, or None."""
+    return value.isoformat() if value else None
+
+
+def _timestamp_from_manifest(value):
+    """The datetime a manifest timestamp names, or None if it names none."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except (ValueError, TypeError):
+        return None
+
+
+def _landmark_names_from_manifest(entries):
+    """Landmark names from an (untrusted) manifest, in the model's own form.
+
+    Every entry keeps its position, since a name belongs to the landmark at
+    that index: one that is not a ``{"name", "desc"}`` object becomes an
+    unnamed entry rather than being dropped.
+    """
+    if not isinstance(entries, list):
+        return []
+    names = []
+    for entry in entries:
+        if isinstance(entry, dict):
+            names.append({"name": str(entry.get("name") or ""), "desc": str(entry.get("desc") or "")})
+        elif isinstance(entry, str):
+            names.append({"name": entry, "desc": ""})
+        else:
+            names.append({"name": "", "desc": ""})
+    return names
 
 
 def _analysis_to_manifest(analysis):
@@ -1475,9 +1532,13 @@ def collect_dataset_files(dataset_id: int, storage_dir: str | None = None) -> tu
     models: list[str] = []
     for obj in ds.object_list.order_by(MdObject.sequence):
         if obj.has_image():
-            p = obj.get_image().get_file_path(storage_base)
+            image = obj.get_image()
+            p = image.get_file_path(storage_base)
             if os.path.exists(p):
                 images.append(p)
+            original = image.get_original_file_path(storage_base)
+            if os.path.exists(original):
+                images.append(original)
         if obj.has_threed_model():
             p = obj.get_threed_model().get_file_path(storage_base)
             if os.path.exists(p):
@@ -1501,6 +1562,11 @@ def estimate_package_size(dataset_id: int, include_files: bool = True) -> int:
             except OSError:
                 continue
     return total
+
+
+# Where each packaged media file comes from, relative to the dataset's storage
+# directory: the key in an object's "files", then the subdirectory holding it.
+_PACKAGE_MEDIA_SOURCES = {"image": "", "model": "", "image_original": "originals"}
 
 
 def create_zip_package(
@@ -1536,20 +1602,15 @@ def create_zip_package(
         files_to_copy: list[tuple[Path, Path]] = []
         if include_files:
             # Build copy plan based on objects in JSON
+            dataset_dir = Path(storage_base) / str(data["dataset"]["id"])
             for obj in data.get("objects", []):
                 files = obj.get("files") or {}
-                if "image" in files and files["image"] and files["image"].get("path"):
-                    rel = files["image"]["path"]
-                    ext = Path(rel).suffix
-                    src = Path(storage_base) / str(data["dataset"]["id"]) / f"{obj['id']}{ext}"
-                    dst = tmp_root / rel
-                    files_to_copy.append((src, dst))
-                if "model" in files and files["model"] and files["model"].get("path"):
-                    rel = files["model"]["path"]
-                    ext = Path(rel).suffix
-                    src = Path(storage_base) / str(data["dataset"]["id"]) / f"{obj['id']}{ext}"
-                    dst = tmp_root / rel
-                    files_to_copy.append((src, dst))
+                for key, subdir in _PACKAGE_MEDIA_SOURCES.items():
+                    entry = files.get(key)
+                    if entry and entry.get("path"):
+                        rel = entry["path"]
+                        src = dataset_dir / subdir / f"{obj['id']}{Path(rel).suffix}"
+                        files_to_copy.append((src, tmp_root / rel))
         total_steps += len(files_to_copy)
 
         # Copy files
@@ -1657,8 +1718,19 @@ def _dataset_from_manifest(ds_meta):
     curve_config = ds_meta.get("curve_config") or []
     if curve_config:
         ds.set_curve_config(curve_config)
+    # Landmark names and timestamps (schema 1.4+); absent in older packages.
+    ds.set_landmark_names(_landmark_names_from_manifest(ds_meta.get("landmark_names")))
+    _restore_timestamps(ds, ds_meta)
     ds.save()
     return ds
+
+
+def _restore_timestamps(record, meta):
+    """Give a recreated dataset or object the dates its package records."""
+    for field in ("created_at", "modified_at"):
+        value = _timestamp_from_manifest(meta.get(field))
+        if value is not None:
+            setattr(record, field, value)
 
 
 def _object_from_manifest(obj_meta, ds):
@@ -1667,7 +1739,10 @@ def _object_from_manifest(obj_meta, ds):
 
     mo = MdObject()
     mo.object_name = obj_meta.get("name") or str(obj_meta.get("id"))
-    mo.object_desc = None
+    # Schema 1.4+; older packages had no description.
+    description = obj_meta.get("description")
+    mo.object_desc = str(description) if description is not None else None
+    _restore_timestamps(mo, obj_meta)
 
     ppm = obj_meta.get("pixels_per_mm")
     try:
@@ -1708,22 +1783,60 @@ def _import_media(meta, media_cls, mo, root, storage_base, copied_files, kind):
     which were otherwise identical.
     """
     if not (meta and meta.get("path")):
-        return
+        return None
     src = Path(root) / meta["path"]
     if not _is_within_directory(Path(root), src):
         logger.warning(f"Skipping unsafe {kind} path in package: {meta['path']!r}")
-        return
+        return None
     if not src.exists():
-        return
+        return None
 
     media = media_cls()
     media.object = mo
     media.load_file_info(str(src))
+    # load_file_info describes the packaged file: named after its entry
+    # (<object id>.<ext>), dated by the extraction, and -- for a downscaled
+    # image -- hashed and EXIF-read from the working copy. The record describes
+    # the file the user added, and the manifest has those values.
+    _restore_media_record(media, meta)
     new_fp = media.get_file_path(storage_base)
     Path(new_fp).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(str(src), str(new_fp))
     copied_files.append(str(new_fp))
     media.save()
+    return media
+
+
+def _restore_media_record(media, meta):
+    """Copy the source file's description from a manifest entry onto ``media``."""
+    if meta.get("original_filename"):
+        media.original_filename = str(meta["original_filename"])
+    if meta.get("md5hash"):
+        media.md5hash = str(meta["md5hash"])
+    with contextlib.suppress(ValueError, TypeError):
+        if meta.get("size") is not None:
+            media.size = int(meta["size"])
+    if meta.get("exif_datetime") and "exifdatetime" in media._meta.fields:
+        media.exifdatetime = str(meta["exif_datetime"])
+    last_modified = _timestamp_from_manifest(meta.get("last_modified"))
+    if last_modified is not None:
+        media.file_modified = last_modified.timestamp()
+
+
+def _import_archived_original(meta, image, root, storage_base, copied_files):
+    """Put a packaged full-resolution original back beside its working copy."""
+    if image is None or not (meta and meta.get("path")):
+        return
+    src = Path(root) / meta["path"]
+    if not _is_within_directory(Path(root), src):
+        logger.warning(f"Skipping unsafe original image path in package: {meta['path']!r}")
+        return
+    if not src.exists():
+        return
+    target = image.get_original_file_path(storage_base)
+    Path(target).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(str(src), target)
+    copied_files.append(target)
 
 
 def import_dataset_from_zip(zip_path: str, progress_callback: Callable[[int, int], None] | None = None) -> int:
@@ -1764,7 +1877,10 @@ def import_dataset_from_zip(zip_path: str, progress_callback: Callable[[int, int
 
                     files = obj_meta.get("files") or {}
                     if isinstance(files, dict):
-                        _import_media(files.get("image"), MdImage, mo, root, storage_base, copied_files, "image")
+                        image = _import_media(
+                            files.get("image"), MdImage, mo, root, storage_base, copied_files, "image"
+                        )
+                        _import_archived_original(files.get("image_original"), image, root, storage_base, copied_files)
                         _import_media(files.get("model"), MdThreeDModel, mo, root, storage_base, copied_files, "model")
 
                     curr += 2
@@ -1927,6 +2043,9 @@ def create_library_backup(output_path, progress_callback=None, should_cancel=Non
                     {
                         "file": member,
                         "id": dataset.id,
+                        # The dataset it is nested under, by its id in this
+                        # backup; restore rebuilds the tree from it.
+                        "parent_id": dataset.parent_id,
                         "name": dataset.dataset_name,
                         "dimension": dataset.dimension,
                         "object_count": dataset.object_list.count(),
@@ -2004,15 +2123,21 @@ def restore_library_backup(zip_path, progress_callback=None, should_cancel=None)
     A dataset that fails to import is recorded and the rest continue: each
     import is its own transaction, so a bad one leaves nothing behind, and
     stopping would deny the user the datasets that were fine.
+
+    Datasets that were nested are nested again, under the restored copy of
+    their parent. One whose parent did not come back is left at the top level.
     """
     manifest = read_library_backup_manifest(zip_path)
     entries = manifest.get("datasets", [])
     restored = []
     failed = []
+    # Backup id -> restored dataset's id, for rebuilding the tree.
+    new_ids = {}
 
     with tempfile.TemporaryDirectory() as tmpdir, zipfile.ZipFile(zip_path) as zf:
         for index, entry in enumerate(entries, start=1):
             if should_cancel and should_cancel():
+                _restore_dataset_tree(entries, new_ids)
                 return LibraryBackupResult(datasets=restored, failed=failed, cancelled=True)
 
             member = entry.get("file")
@@ -2023,7 +2148,9 @@ def restore_library_backup(zip_path, progress_callback=None, should_cancel=None)
                 extracted = os.path.join(tmpdir, f"{index:04d}.zip")
                 with zf.open(member) as src, open(extracted, "wb") as dst:
                     shutil.copyfileobj(src, dst)
-                restored.append({"name": name, "id": import_dataset_from_zip(extracted)})
+                new_id = import_dataset_from_zip(extracted)
+                restored.append({"name": name, "id": new_id})
+                new_ids[entry.get("id")] = new_id
             except Exception as e:
                 logger.warning("Could not restore %s from %s: %s", name, zip_path, e)
                 failed.append({"name": name, "error": str(e)})
@@ -2031,8 +2158,24 @@ def restore_library_backup(zip_path, progress_callback=None, should_cancel=None)
             if progress_callback:
                 progress_callback(index, len(entries), name)
 
+    _restore_dataset_tree(entries, new_ids)
     logger.info("Restored %d of %d datasets from %s", len(restored), len(entries), zip_path)
     return LibraryBackupResult(path=zip_path, datasets=restored, failed=failed)
+
+
+def _restore_dataset_tree(entries, new_ids):
+    """Nest each restored dataset under its restored parent, as in the backup.
+
+    Backups written before ``parent_id`` was recorded have none, and restore
+    flat, as they always did.
+    """
+    from MdModel import MdDataset
+
+    for entry in entries:
+        child = new_ids.get(entry.get("id"))
+        parent = new_ids.get(entry.get("parent_id"))
+        if child is not None and parent is not None:
+            MdDataset.update(parent=parent).where(MdDataset.id == child).execute()
 
 
 def resample_polyline(points, n, closed=False):

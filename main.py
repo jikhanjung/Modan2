@@ -59,7 +59,11 @@ def parse_arguments():
         "--config", type=str, help="Configuration file path (default: ~/PaleoBytes/Modan2/preferences.json)"
     )
 
-    parser.add_argument("--lang", type=str, choices=["en", "ko"], default="en", help="UI language")
+    # No default: without the flag the saved preference decides. A default of
+    # "en" overrode it on every start.
+    parser.add_argument(
+        "--lang", type=str, choices=["en", "ko"], default=None, help="UI language; if omitted, the saved preference"
+    )
 
     parser.add_argument("--no-splash", action="store_true", help="Skip splash screen on startup")
 

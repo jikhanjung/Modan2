@@ -37,7 +37,8 @@ def test_self_test_flag_parses(monkeypatch):
 
 def test_lang_choices(monkeypatch):
     assert _parse(["--lang", "ko"], monkeypatch).lang == "ko"
-    assert _parse([], monkeypatch).lang == "en"  # default
+    # No default, so the saved preference decides (tests/test_startup_translation.py).
+    assert _parse([], monkeypatch).lang is None
 
 
 def test_a_failed_self_test_exits_instead_of_waiting(tmp_path):

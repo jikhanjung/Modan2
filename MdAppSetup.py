@@ -28,7 +28,8 @@ class ApplicationSetup:
             debug: Enable debug mode
             db_path: Custom database file path
             config_path: Custom configuration file path
-            language: UI language (en/ko)
+            language: UI language (en/ko) asked for on the command line, or
+                None to use the saved preference (English if there is none).
             on_data_directory_problem: Called as ``(problem, directory)`` when
                 the data directory the user chose cannot be used, and must
                 return ``"continue"``, ``"default"`` or ``"quit"``. Without it
@@ -42,7 +43,9 @@ class ApplicationSetup:
         # it does, and inventing a path sends it at an empty file.
         self.db_path = db_path
         self.config_path = config_path or self._get_default_config_path()
-        self.language = language or "en"
+        # None unless --lang was given. Substituting "en" here made every start
+        # without the flag override the saved preference.
+        self.language = language
         self.config: dict[str, Any] = {}
         self.on_data_directory_problem = on_data_directory_problem
         self.quit_requested = False
@@ -187,14 +190,14 @@ class ApplicationSetup:
             self.config = self._get_default_config()
             self._save_settings()
 
-        # Override with command line language if specified
+        # --lang, when given, wins over the saved preference for this run.
         if self.language:
             self.config["language"] = self.language
 
     def _get_default_config(self) -> dict[str, Any]:
         """Get default application configuration."""
         return {
-            "language": self.language,
+            "language": self.language or "en",
             "theme": "default",
             "toolbar_icon_size": 32,
             "auto_save": True,
@@ -242,26 +245,46 @@ class ApplicationSetup:
             self.logger.error(f"Failed to save settings: {e}")
 
     def _load_translations(self):
-        """Load translation files."""
-        if self.config.get("language") == "ko":
-            try:
-                from PyQt5.QtCore import QTranslator
-                from PyQt5.QtWidgets import QApplication
+        """Install the translator for the configured language.
 
-                translator = QTranslator()
-                translation_path = Path(__file__).parent / "translations" / "Modan2_ko.qm"
+        The translator is kept on the application as ``app.translator``. Qt does
+        not take ownership of an installed QTranslator, so one held only in a
+        local variable was garbage-collected when this method returned and the
+        UI came up in English whatever the language setting. The attribute is
+        also where the Preferences dialog finds the translator to remove when
+        the language is changed.
+        """
+        try:
+            from PyQt5.QtCore import QTranslator
+            from PyQt5.QtWidgets import QApplication
 
-                if translation_path.exists():
-                    if translator.load(str(translation_path)):
-                        QApplication.instance().installTranslator(translator)
-                        self.logger.debug("Korean translation loaded")
-                    else:
-                        self.logger.warning("Failed to load Korean translation")
+            app = QApplication.instance()
+            if app is None:
+                return
+
+            previous = getattr(app, "translator", None)
+            if previous is not None:
+                app.removeTranslator(previous)
+                app.translator = None
+
+            if self.config.get("language") != "ko":
+                return
+
+            translator = QTranslator(app)
+            translation_path = Path(__file__).parent / "translations" / "Modan2_ko.qm"
+
+            if translation_path.exists():
+                if translator.load(str(translation_path)):
+                    app.installTranslator(translator)
+                    app.translator = translator
+                    self.logger.debug("Korean translation loaded")
                 else:
-                    self.logger.warning(f"Translation file not found: {translation_path}")
+                    self.logger.warning("Failed to load Korean translation")
+            else:
+                self.logger.warning(f"Translation file not found: {translation_path}")
 
-            except Exception as e:
-                self.logger.warning(f"Failed to load translations: {e}")
+        except Exception as e:
+            self.logger.warning(f"Failed to load translations: {e}")
 
     def _setup_qt_style(self):
         """Setup Qt application style."""

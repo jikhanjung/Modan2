@@ -1716,21 +1716,15 @@ class ObjectViewer2D(QLabel):
             if len(self.landmark_list) < 2:
                 return
             # no image landmark showing
-            min_x = 999999999
-            max_x = -999999999
-            min_y = 999999999
-            max_y = -999999999
-            for _idx, landmark in enumerate(self.landmark_list):
-                if landmark[0] < min_x:
-                    min_x = landmark[0]
-                if landmark[0] > max_x:
-                    max_x = landmark[0]
-                if landmark[1] < min_y:
-                    min_y = landmark[1]
-                if landmark[1] > max_y:
-                    max_y = landmark[1]
-            width = max_x - min_x
-            height = max_y - min_y
+            x_range = mu.coordinate_range(self.landmark_list, 0)
+            y_range = mu.coordinate_range(self.landmark_list, 1)
+            if x_range is None or y_range is None:
+                return
+            min_x, max_x = x_range
+            min_y, max_y = y_range
+            # One recorded landmark, or several in a line, have no extent.
+            width = (max_x - min_x) or 1
+            height = (max_y - min_y) or 1
             w_scale = (self.width() * 1.0) / (width * 1.5)
             h_scale = (self.height() * 1.0) / (height * 1.5)
             self.scale = min(w_scale, h_scale)

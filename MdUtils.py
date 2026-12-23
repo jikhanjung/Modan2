@@ -928,6 +928,15 @@ def as_gl_color(color):
     return qcolor.redF(), qcolor.greenF(), qcolor.blueF()
 
 
+def coordinate_range(landmarks, axis):
+    """(lowest, highest) recorded coordinate along ``axis``, or None if there is none.
+
+    A missing landmark has None for its coordinates, and may lack only one of them.
+    """
+    values = [lm[axis] for lm in landmarks if len(lm) > axis and lm[axis] is not None]
+    return (min(values), max(values)) if values else None
+
+
 def value_to_bool(value):
     return value.lower() == "true" if isinstance(value, str) else bool(value)
 

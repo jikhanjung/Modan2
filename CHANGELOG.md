@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Objects with missing landmarks but no image or 3D model can be shown again.**
+  Selecting or opening one failed with "'<' not supported between instances of
+  'NoneType' and 'float'".
+
 ## [0.2.4] - 2026-12-23
 
 Modan2 now starts in Korean when Korean is the language you chose.

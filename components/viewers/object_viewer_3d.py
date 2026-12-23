@@ -642,19 +642,13 @@ class ObjectViewer3D(QGLWidget):
         if len(obj_ops.landmark_list) == 0:
             return 1.0
         obj_ops.get_centroid_size()
-        min_x, max_x = min([lm[0] for lm in obj_ops.landmark_list]), max([lm[0] for lm in obj_ops.landmark_list])
-        min_y, max_y = min([lm[1] for lm in obj_ops.landmark_list]), max([lm[1] for lm in obj_ops.landmark_list])
-        width = max_x - min_x
-        if width == 0:
-            width = 1
-        height = max_y - min_y
-        if height == 0:
-            height = 1
-
-        if len(obj_ops.landmark_list[0]) > 2:
-            min_z, max_z = min([lm[2] for lm in obj_ops.landmark_list]), max([lm[2] for lm in obj_ops.landmark_list])
-            # obj_ops.rescale(5)
-            max_z - min_z
+        x_range = mu.coordinate_range(obj_ops.landmark_list, 0)
+        y_range = mu.coordinate_range(obj_ops.landmark_list, 1)
+        if x_range is None or y_range is None:
+            return 1.0
+        # One recorded landmark, or several in a line, have no extent.
+        width = (x_range[1] - x_range[0]) or 1
+        height = (y_range[1] - y_range[0]) or 1
         _3D_SCREEN_WIDTH = 5
         _3D_SCREEN_HEIGHT = 5
         scale = min(_3D_SCREEN_WIDTH / width, _3D_SCREEN_HEIGHT / height)

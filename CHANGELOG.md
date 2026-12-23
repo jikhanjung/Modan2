@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-23
+
+Modan2 now starts in Korean when Korean is the language you chose.
+
+### Fixed
+- **The interface started in English whatever the language setting.** It
+  turned Korean only after the language was changed in Preferences, and the
+  next start was English again. Starting with `--lang ko` did not help either.
+  Modan2 now starts in the language chosen in Preferences, and `--lang` still
+  overrides it for that run.
+
 ## [0.2.3] - 2026-12-22
 
 Modan2 can now update itself, and the Linux AppImage starts again on Ubuntu 22.04
